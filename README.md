@@ -1,5 +1,7 @@
 # fkl-hub
 
+**English** · [简体中文](README.zh-CN.md)
+
 Frontend-Killer desktop hub — one desktop application (native window + embedded Chromium big-screen UI) that combines:
 
 - **FK Guard** — starts, stops and supervises a local Frontend-Killer (FK) server
