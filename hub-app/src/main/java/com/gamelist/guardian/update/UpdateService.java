@@ -5,6 +5,7 @@ import com.gamelist.guardian.Log;
 import com.gamelist.guardian.core.GuardianConfig;
 import com.gamelist.guardian.core.GuardianPaths;
 import com.gamelist.guardian.core.ProcessManager;
+import com.gamelist.guardian.i18n.I18n;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -59,10 +60,11 @@ public class UpdateService {
 
         public String summary() {
             return switch (status) {
-                case UPDATE_AVAILABLE -> "发现新版本 " + latestVersion;
-                case UP_TO_DATE -> "已是最新";
-                case NO_RELEASE -> "暂无发布版本";
-                case ERROR -> message == null || message.isBlank() ? "检查失败" : message;
+                case UPDATE_AVAILABLE -> I18n.t("update.summary.available", latestVersion);
+                case UP_TO_DATE -> I18n.t("update.summary.latest");
+                case NO_RELEASE -> I18n.t("update.summary.noRelease");
+                case ERROR -> message == null || message.isBlank()
+                        ? I18n.t("update.summary.failed") : message;
             };
         }
     }
@@ -78,7 +80,8 @@ public class UpdateService {
         }
 
         public String summary() {
-            return hub.displayName() + " " + hub.summary() + "；" + fk.displayName() + " " + fk.summary();
+            return I18n.t("update.summary.pair", hub.displayName(), hub.summary(),
+                    fk.displayName(), fk.summary());
         }
     }
 
@@ -120,16 +123,18 @@ public class UpdateService {
 
     /** 检查 FK 内核更新；未安装（找不到 JAR）时按空版本处理，视为可安装最新版 */
     public ComponentUpdate checkFk() {
-        return checkRelease(FK_COMPONENT, FK_DISPLAY_NAME, currentFkVersion(), fkRepo(), true);
+        return checkRelease(FK_COMPONENT, I18n.t("update.display.fk"), currentFkVersion(), fkRepo(), true);
     }
 
     private ComponentUpdate checkRelease(String component, String displayName, String current,
                                          String repo, boolean isFk) {
         try {
+            // 每次检查前同步最新配置的 GitHub Token（设置里修改后无需重启）
+            client.setToken(config.getGithubToken());
             ReleaseInfo release = client.latestRelease(repo);
             if (release == null) {
                 return new ComponentUpdate(component, displayName, current, "", Status.NO_RELEASE,
-                        "暂无发布版本", null, null);
+                        I18n.t("update.summary.noRelease"), null, null);
             }
             String latest = release.version();
             if (latest.isEmpty() || !UpdateVersion.isNewer(latest, current)) {
@@ -137,22 +142,20 @@ public class UpdateService {
                 // 已是最新时也选出安装包：供「补齐本地组件」下载本地缺失的 fk/ 内容
                 ReleaseAsset asset = selectAsset(release, shown, isFk);
                 return new ComponentUpdate(component, displayName, current, shown,
-                        Status.UP_TO_DATE, "已是最新", release, asset);
+                        Status.UP_TO_DATE, I18n.t("update.summary.latest"), release, asset);
             }
             ReleaseAsset asset = selectAsset(release, latest, isFk);
             if (asset == null) {
-                String message = isFk
-                        ? "发现新版本 " + latest + "，但发布资产中未找到 JAR 安装包"
-                        : "发现新版本 " + latest + "，但发布资产中没有适合当前平台的安装包";
+                String message = I18n.t(isFk ? "update.err.noFkAsset" : "update.err.noHubAsset", latest);
                 return new ComponentUpdate(component, displayName, current, latest, Status.ERROR,
                         message, release, null);
             }
             return new ComponentUpdate(component, displayName, current, latest, Status.UPDATE_AVAILABLE,
-                    "发现新版本 " + latest, release, asset);
+                    I18n.t("update.summary.available", latest), release, asset);
         } catch (UpdateException e) {
             Log.warn(displayName + " 检查更新失败: " + e.getMessage());
             return new ComponentUpdate(component, displayName, current, "", Status.ERROR,
-                    "检查失败：" + e.getMessage(), null, null);
+                    I18n.t("update.checkFailed", e.getMessage()), null, null);
         }
     }
 
@@ -208,15 +211,15 @@ public class UpdateService {
         boolean hasRules = hasAnyFile(fkDir.resolve("data").resolve("rules"), 3);
         String description;
         if (!Files.isDirectory(fkDir)) {
-            description = "未安装 FK 本地组件（" + fkDir + "）";
+            description = I18n.t("update.local.notInstalled", fkDir);
         } else if (!hasJar && !hasRules) {
-            description = "缺少 FK 主程序（webGamelistOper-*.jar）和本地规则（data/rules）";
+            description = I18n.t("update.local.missingBoth");
         } else if (!hasJar) {
-            description = "缺少 FK 主程序（webGamelistOper-*.jar）";
+            description = I18n.t("update.local.missingJar");
         } else if (!hasRules) {
-            description = "缺少本地规则（data/rules）";
+            description = I18n.t("update.local.missingRules");
         } else {
-            description = "本地组件完整";
+            description = I18n.t("update.local.complete");
         }
         return new LocalFkState(fkDir, hasJar, hasRules, description);
     }
@@ -258,7 +261,7 @@ public class UpdateService {
     public void downloadAsset(ReleaseAsset asset, Path target, GitHubReleaseClient.DownloadProgress progress)
             throws UpdateException {
         if (asset == null) {
-            throw new UpdateException("没有可下载的安装包");
+            throw new UpdateException(I18n.t("update.err.noAsset"));
         }
         client.download(asset.downloadUrl(), target, progress);
     }

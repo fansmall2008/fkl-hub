@@ -35,13 +35,20 @@ public class GitHubReleaseClient {
 
     private final String apiBase;
     private final HttpClient http;
+    /** 可选 GitHub Token：非空时 API 请求携带 Authorization: Bearer（匿名 60 次/小时 → 5000 次/小时）。 */
+    private volatile String token;
 
     public GitHubReleaseClient(String apiBase) {
+        this(apiBase, null);
+    }
+
+    public GitHubReleaseClient(String apiBase, String token) {
         String base = apiBase == null || apiBase.isBlank() ? DEFAULT_API_BASE : apiBase.trim();
         while (base.endsWith("/")) {
             base = base.substring(0, base.length() - 1);
         }
         this.apiBase = base;
+        this.token = normalizeToken(token);
         this.http = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(15))
                 .followRedirects(HttpClient.Redirect.NORMAL)
@@ -52,6 +59,26 @@ public class GitHubReleaseClient {
         return apiBase;
     }
 
+    /** 设置（或清除）GitHub Token；空值恢复匿名访问。 */
+    public void setToken(String token) {
+        this.token = normalizeToken(token);
+    }
+
+    public boolean hasToken() {
+        return token != null;
+    }
+
+    private static String normalizeToken(String token) {
+        if (token == null) {
+            return null;
+        }
+        String v = token.trim();
+        if (v.regionMatches(true, 0, "bearer ", 0, 7)) {
+            v = v.substring(7).trim();
+        }
+        return v.isEmpty() ? null : v;
+    }
+
     /**
      * 获取仓库最新正式 Release（/releases/latest）；仓库没有任何 Release 时返回 null。
      */
@@ -60,7 +87,7 @@ public class GitHubReleaseClient {
             return null;
         }
         String url = apiBase + "/repos/" + repo.trim() + "/releases/latest";
-        HttpRequest request = newRequest(url).GET().timeout(Duration.ofSeconds(25)).build();
+        HttpRequest request = newRequest(url, true).GET().timeout(Duration.ofSeconds(25)).build();
         HttpResponse<String> response;
         try {
             response = http.send(request, HttpResponse.BodyHandlers.ofString());
@@ -125,7 +152,8 @@ public class GitHubReleaseClient {
             if (target.getParent() != null) {
                 Files.createDirectories(target.getParent());
             }
-            HttpRequest request = newRequest(url).GET().timeout(Duration.ofMinutes(30)).build();
+            // 下载地址是浏览器/签名 URL，不带 Authorization，避免跨主机重定向时被对象存储拒绝
+            HttpRequest request = newRequest(url, false).GET().timeout(Duration.ofMinutes(30)).build();
             HttpResponse<InputStream> response = http.send(request, HttpResponse.BodyHandlers.ofInputStream());
             int code = response.statusCode();
             if (code < 200 || code >= 300) {
@@ -169,11 +197,16 @@ public class GitHubReleaseClient {
         }
     }
 
-    private HttpRequest.Builder newRequest(String url) {
-        return HttpRequest.newBuilder(URI.create(url))
+    private HttpRequest.Builder newRequest(String url, boolean api) {
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(url))
                 .header("User-Agent", USER_AGENT)
                 .header("Accept", "application/vnd.github+json")
                 .header("X-GitHub-Api-Version", "2022-11-28");
+        String t = token;
+        if (api && t != null) {
+            builder.header("Authorization", "Bearer " + t);
+        }
+        return builder;
     }
 
     private static String extractMessage(String jsonOrText) {

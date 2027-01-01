@@ -1,13 +1,15 @@
 package com.gamelist.guardian;
 
 import com.fkl.hub.agent.HubAgent;
-import com.formdev.flatlaf.FlatLightLaf;
+import com.formdev.flatlaf.FlatDarkLaf;
 import com.gamelist.guardian.core.GuardianConfig;
 import com.gamelist.guardian.core.GuardianPaths;
 import com.gamelist.guardian.core.ProcessManager;
 import com.gamelist.guardian.core.SingleInstanceLock;
+import com.gamelist.guardian.i18n.I18n;
 import com.gamelist.guardian.ui.MainFrame;
 import com.gamelist.guardian.ui.TrayManager;
+import com.gamelist.guardian.ui.UiTheme;
 import com.gamelist.guardian.update.HubInstaller;
 import com.gamelist.guardian.update.UpdateService;
 
@@ -16,7 +18,6 @@ import javax.swing.UIManager;
 import java.awt.Font;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * fkl-hub 入口（桌面中枢，原 Frontend-Killer 守护）。
@@ -81,6 +82,7 @@ public final class GuardianApp {
         // --check-updates：只做更新检查并打印结果，不占用单实例锁、不启动 hub-agent 与界面
         if (checkUpdates) {
             GuardianConfig config = GuardianConfig.load(configFile);
+            I18n.applySetting(config.getUiLanguage());
             if (fkDirArg != null && !fkDirArg.isBlank()) {
                 config.setFkDir(fkDirArg);
             }
@@ -89,9 +91,9 @@ public final class GuardianApp {
                 UpdateService service = new UpdateService(config, manager, home);
                 UpdateService.CheckResult result = service.checkAll();
                 String fkVersion = result.fk().currentVersion().isBlank()
-                        ? "(未找到)" : result.fk().currentVersion();
-                System.out.println("fkl-hub " + VERSION + ": " + result.hub().summary());
-                System.out.println("FK 内核 " + fkVersion + ": " + result.fk().summary());
+                        ? I18n.t("cli.notFound") : result.fk().currentVersion();
+                System.out.println(I18n.t("cli.hub", VERSION, result.hub().summary()));
+                System.out.println(I18n.t("cli.fk", fkVersion, result.fk().summary()));
             } finally {
                 manager.shutdown();
             }
@@ -121,6 +123,7 @@ public final class GuardianApp {
         }, "guardian-shutdown-hook"));
 
         GuardianConfig config = GuardianConfig.load(configFile);
+        I18n.applySetting(config.getUiLanguage());
         if (fkDirArg != null && !fkDirArg.isBlank()) {
             config.setFkDir(fkDirArg);
             try {
@@ -144,13 +147,11 @@ public final class GuardianApp {
         boolean autoBigScreen = bigScreenFlag || hub.config().isBigScreenAutoStart();
         SwingUtilities.invokeLater(() -> {
             try {
-                FlatLightLaf.setup();
+                FlatDarkLaf.setup();
             } catch (Throwable t) {
                 Log.warn("FlatLaf 初始化失败，使用默认外观: " + t.getMessage());
             }
-            if (System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win")) {
-                UIManager.put("defaultFont", new Font("Microsoft YaHei UI", Font.PLAIN, 13));
-            }
+            UIManager.put("defaultFont", UiTheme.font(Font.PLAIN, 13f));
             MainFrame frame = new MainFrame(manager, config, home, hub);
             TrayManager tray = TrayManager.install(frame, manager);
             frame.setTrayManager(tray);

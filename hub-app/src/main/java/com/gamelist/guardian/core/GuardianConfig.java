@@ -1,5 +1,7 @@
 package com.gamelist.guardian.core;
 
+import com.gamelist.guardian.i18n.I18n;
+
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -29,6 +31,8 @@ public class GuardianConfig {
     private String updateApiBase = DEFAULT_UPDATE_API_BASE;
     private String updateHubRepo = DEFAULT_UPDATE_HUB_REPO;
     private String updateFkRepo = DEFAULT_UPDATE_FK_REPO;
+    private String githubToken = "";
+    private String uiLanguage = I18n.SETTING_AUTO;
 
     public static GuardianConfig load(Path file) {
         GuardianConfig config = new GuardianConfig();
@@ -54,6 +58,8 @@ public class GuardianConfig {
         config.setUpdateApiBase(props.getProperty("update.api.base", config.updateApiBase));
         config.setUpdateHubRepo(props.getProperty("update.hub.repo", config.updateHubRepo));
         config.setUpdateFkRepo(props.getProperty("update.fk.repo", config.updateFkRepo));
+        config.setGithubToken(props.getProperty("update.github.token", config.githubToken));
+        config.setUiLanguage(props.getProperty("ui.language", config.uiLanguage));
         return config;
     }
 
@@ -71,6 +77,8 @@ public class GuardianConfig {
         props.setProperty("update.api.base", nullToEmpty(updateApiBase));
         props.setProperty("update.hub.repo", nullToEmpty(updateHubRepo));
         props.setProperty("update.fk.repo", nullToEmpty(updateFkRepo));
+        props.setProperty("update.github.token", nullToEmpty(githubToken));
+        props.setProperty("ui.language", nullToEmpty(uiLanguage));
         if (file.getParent() != null) {
             Files.createDirectories(file.getParent());
         }
@@ -191,5 +199,27 @@ public class GuardianConfig {
     public void setUpdateFkRepo(String updateFkRepo) {
         String v = nullToEmpty(updateFkRepo).trim();
         this.updateFkRepo = v.isEmpty() ? DEFAULT_UPDATE_FK_REPO : v;
+    }
+
+    public String getGithubToken() {
+        return githubToken;
+    }
+
+    /** 可选 GitHub API Token：去掉首尾空白与粘贴时可能带上的 "Bearer " 前缀，空表示匿名访问。 */
+    public void setGithubToken(String githubToken) {
+        String v = nullToEmpty(githubToken).trim();
+        if (v.regionMatches(true, 0, "bearer ", 0, 7)) {
+            v = v.substring(7).trim();
+        }
+        this.githubToken = v;
+    }
+
+    public String getUiLanguage() {
+        return uiLanguage;
+    }
+
+    /** 界面语言：auto（跟随系统）/ zh / en / ja，非法值归一化为 auto。 */
+    public void setUiLanguage(String uiLanguage) {
+        this.uiLanguage = I18n.normalizeSetting(uiLanguage);
     }
 }

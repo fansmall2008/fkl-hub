@@ -1,5 +1,7 @@
 package com.gamelist.guardian.core;
 
+import com.gamelist.guardian.i18n.I18n;
+
 import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -48,7 +50,7 @@ public final class LogTailer {
             }
             return lines;
         } catch (Exception e) {
-            return List.of("(读取日志失败: " + e.getMessage() + ")");
+            return List.of(I18n.t("main.log.readError", e.getMessage()));
         }
     }
 }

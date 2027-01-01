@@ -3,11 +3,12 @@ package com.gamelist.guardian.ui;
 import com.gamelist.guardian.Log;
 import com.gamelist.guardian.core.AutoStartManager;
 import com.gamelist.guardian.core.GuardianConfig;
+import com.gamelist.guardian.i18n.I18n;
 
-import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
-import javax.swing.JDialog;
+import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -16,98 +17,106 @@ import javax.swing.JSpinner;
 import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.border.EmptyBorder;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.FlowLayout;
-import java.awt.Frame;
+import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.io.File;
-import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * 守护设置对话框：FK 目录、FK JAR、Java 路径、端口范围、开机自启、崩溃自动重启。
+ * 守护设置页（统一设置 › 守护设置）：界面语言、FK 目录、FK JAR、Java 路径、端口范围、
+ * 开机自启、崩溃自动重启、启动时自动检查更新。
  */
-public class SettingsDialog extends JDialog {
+public class GuardianSettingsPanel extends JPanel {
 
     private final GuardianConfig config;
     private final Path home;
 
+    private final JComboBox<LanguageChoice> languageCombo = new JComboBox<>();
     private final JTextField fkDirField = new JTextField(34);
     private final JTextField fkJarField = new JTextField(34);
     private final JTextField javaField = new JTextField(34);
     private final JSpinner portMinSpinner = new JSpinner(new SpinnerNumberModel(8080, 1, 65535, 1));
     private final JSpinner portMaxSpinner = new JSpinner(new SpinnerNumberModel(8085, 1, 65535, 1));
-    private final JCheckBox autoStartCheck = new JCheckBox("登录系统后自动启动守护程序（启动后最小化到托盘）");
-    private final JCheckBox autoRestartCheck = new JCheckBox("FK 异常退出后自动重启（带退避，最多连续 5 次）");
-    private final JCheckBox updateAutoCheckCheck = new JCheckBox("启动时自动检查更新（发现新版本时提示，不自动安装）");
+    private final JCheckBox autoStartCheck = new JCheckBox();
+    private final JCheckBox autoRestartCheck = new JCheckBox();
+    private final JCheckBox updateAutoCheckCheck = new JCheckBox();
 
     private boolean saved = false;
 
-    public SettingsDialog(Frame owner, GuardianConfig config, Path home) {
-        super(owner, "守护设置", true);
+    public GuardianSettingsPanel(GuardianConfig config, Path home) {
+        super(new BorderLayout());
         this.config = config;
         this.home = home;
+        setOpaque(false);
         buildUi();
         loadValues();
-        pack();
-        setResizable(false);
-        setLocationRelativeTo(owner);
-        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
     }
 
     public boolean isSaved() {
         return saved;
     }
 
-    private void buildUi() {
-        JPanel root = new JPanel(new BorderLayout(0, 12));
-        root.setBorder(new EmptyBorder(16, 16, 12, 16));
+    // ------------------------------------------------------------------ UI 构建
 
+    private void buildUi() {
+        setBorder(new EmptyBorder(14, 16, 12, 16));
         JPanel form = new JPanel(new GridBagLayout());
+        form.setOpaque(false);
         GridBagConstraints gc = new GridBagConstraints();
-        gc.insets = new Insets(6, 6, 6, 6);
+        gc.insets = new Insets(7, 6, 7, 6);
         gc.anchor = GridBagConstraints.WEST;
 
         int row = 0;
-        addFieldRow(form, gc, row++, "FK 主程序目录", fkDirField, "选择目录", this::browseFkDir);
-        addFieldRow(form, gc, row++, "FK JAR（留空自动查找）", fkJarField, "选择文件", this::browseFkJar);
-        addFieldRow(form, gc, row++, "Java 可执行文件（留空用内置）", javaField, "选择文件", this::browseJava);
+        row = addFieldRow(form, gc, row, I18n.t("guard.language"), languageCombo, null, null);
+        row = addFieldRow(form, gc, row, I18n.t("guard.fkDir"), fkDirField,
+                I18n.t("guard.chooseDir"), this::browseFkDir);
+        row = addFieldRow(form, gc, row, I18n.t("guard.fkJar"), fkJarField,
+                I18n.t("guard.chooseFile"), this::browseFkJar);
+        row = addFieldRow(form, gc, row, I18n.t("guard.javaPath"), javaField,
+                I18n.t("guard.chooseFile"), this::browseJava);
 
         gc.gridx = 0;
         gc.gridy = row;
         gc.weightx = 0;
         gc.gridwidth = 1;
         gc.fill = GridBagConstraints.NONE;
-        form.add(keyLabel("端口范围"), gc);
+        form.add(keyLabel(I18n.t("guard.portRange")), gc);
         JPanel portPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-        portPanel.add(new JLabel("起始"));
+        portPanel.setOpaque(false);
+        portPanel.add(new JLabel(I18n.t("guard.port.from")));
         portPanel.add(portMinSpinner);
-        portPanel.add(new JLabel("结束"));
+        portPanel.add(new JLabel(I18n.t("guard.port.to")));
         portPanel.add(portMaxSpinner);
-        portPanel.add(new JLabel("（挑范围内第一个空闲端口）"));
+        JLabel portHint = new JLabel(I18n.t("guard.port.hint"));
+        portHint.setForeground(UiTheme.TEXT_DIM);
+        portPanel.add(portHint);
         gc.gridx = 1;
         gc.gridy = row;
         gc.gridwidth = 2;
         gc.weightx = 1;
         gc.fill = GridBagConstraints.HORIZONTAL;
         form.add(portPanel, gc);
-        gc.gridwidth = 1;
-        gc.fill = GridBagConstraints.NONE;
         row++;
 
+        autoRestartCheck.setText(I18n.t("guard.autoRestart"));
+        updateAutoCheckCheck.setText(I18n.t("guard.updateAutoCheck"));
+        if (AutoStartManager.isSupported()) {
+            autoStartCheck.setText(I18n.t("guard.autoStart"));
+        } else {
+            autoStartCheck.setText(I18n.t("guard.autoStart.unsupported"));
+            autoStartCheck.setEnabled(false);
+        }
         gc.gridx = 0;
         gc.gridy = row++;
         gc.gridwidth = 3;
         gc.weightx = 1;
         gc.fill = GridBagConstraints.HORIZONTAL;
         form.add(autoStartCheck, gc);
-        if (!AutoStartManager.isSupported()) {
-            autoStartCheck.setEnabled(false);
-            autoStartCheck.setText("登录系统后自动启动守护程序（当前系统不支持）");
-        }
 
         gc.gridx = 0;
         gc.gridy = row++;
@@ -125,34 +134,22 @@ public class SettingsDialog extends JDialog {
         gc.gridy = row;
         gc.gridwidth = 3;
         gc.fill = GridBagConstraints.HORIZONTAL;
-        JLabel hint = new JLabel("<html>提示：FK 目录与 FK JAR 留空会自动探测；打包版自带运行时，"
-                + "Java 路径一般留空即可。保存后下次启动 FK 生效。</html>");
-        hint.setForeground(new Color(0x6B7280));
+        JLabel hint = new JLabel(I18n.t("guard.hint"));
+        hint.setForeground(UiTheme.TEXT_DIM);
+        hint.setFont(UiTheme.font(Font.PLAIN, 12f));
         form.add(hint, gc);
 
-        root.add(form, BorderLayout.CENTER);
-
-        JButton cancelButton = new JButton("取消");
-        cancelButton.addActionListener(e -> dispose());
-        JButton saveButton = new JButton("保存");
-        saveButton.addActionListener(e -> onSave());
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        buttons.add(cancelButton);
-        buttons.add(saveButton);
-        root.add(buttons, BorderLayout.SOUTH);
-
-        setContentPane(root);
-        getRootPane().setDefaultButton(saveButton);
+        add(form, BorderLayout.NORTH);
     }
 
     private JLabel keyLabel(String text) {
         JLabel label = new JLabel(text);
-        label.setForeground(new Color(0x374151));
+        label.setForeground(UiTheme.TEXT_SOFT);
         return label;
     }
 
-    private void addFieldRow(JPanel form, GridBagConstraints gc, int row, String labelText,
-                             JTextField field, String buttonText, Runnable browseAction) {
+    private int addFieldRow(JPanel form, GridBagConstraints gc, int row, String labelText, JComponent field,
+                            String buttonText, Runnable browseAction) {
         gc.gridx = 0;
         gc.gridy = row;
         gc.weightx = 0;
@@ -166,16 +163,32 @@ public class SettingsDialog extends JDialog {
         gc.fill = GridBagConstraints.HORIZONTAL;
         form.add(field, gc);
 
-        gc.gridx = 2;
-        gc.gridy = row;
-        gc.weightx = 0;
-        gc.fill = GridBagConstraints.NONE;
-        JButton browseButton = new JButton(buttonText);
-        browseButton.addActionListener(e -> browseAction.run());
-        form.add(browseButton, gc);
+        if (buttonText != null && browseAction != null) {
+            gc.gridx = 2;
+            gc.gridy = row;
+            gc.weightx = 0;
+            gc.fill = GridBagConstraints.NONE;
+            JButton browseButton = new JButton(buttonText);
+            browseButton.addActionListener(e -> browseAction.run());
+            form.add(browseButton, gc);
+        }
+        return row + 1;
     }
 
     private void loadValues() {
+        languageCombo.removeAllItems();
+        languageCombo.addItem(new LanguageChoice(I18n.SETTING_AUTO, I18n.t("guard.language.auto")));
+        for (I18n.Lang lang : I18n.Lang.values()) {
+            languageCombo.addItem(new LanguageChoice(lang.code(), lang.nativeName()));
+        }
+        String current = I18n.normalizeSetting(config.getUiLanguage());
+        for (int i = 0; i < languageCombo.getItemCount(); i++) {
+            if (languageCombo.getItemAt(i).setting().equals(current)) {
+                languageCombo.setSelectedIndex(i);
+                break;
+            }
+        }
+
         fkDirField.setText(config.getFkDir());
         fkJarField.setText(config.getFkJar());
         javaField.setText(config.getJavaPath());
@@ -187,11 +200,14 @@ public class SettingsDialog extends JDialog {
         updateAutoCheckCheck.setSelected(config.isUpdateAutoCheck());
     }
 
+    // ------------------------------------------------------------------ 浏览与保存
+
     private void browseFkDir() {
         JFileChooser chooser = new JFileChooser();
         chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-        chooser.setDialogTitle("选择 FK 主程序目录");
-        if (seedChooserFromField(chooser, fkDirField) && chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+        chooser.setDialogTitle(I18n.t("guard.choose.fkDir"));
+        seedChooserFromField(chooser, fkDirField);
+        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
             fkDirField.setText(chooser.getSelectedFile().getAbsolutePath());
         }
     }
@@ -199,9 +215,10 @@ public class SettingsDialog extends JDialog {
     private void browseFkJar() {
         JFileChooser chooser = new JFileChooser();
         chooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
-        chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("JAR 文件 (*.jar)", "jar"));
-        chooser.setDialogTitle("选择 FK JAR 文件");
-        if (seedChooserFromField(chooser, fkJarField) && chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+        chooser.setFileFilter(new FileNameExtensionFilter(I18n.t("guard.jarFilter"), "jar"));
+        chooser.setDialogTitle(I18n.t("guard.choose.fkJar"));
+        seedChooserFromField(chooser, fkJarField);
+        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
             fkJarField.setText(chooser.getSelectedFile().getAbsolutePath());
         }
     }
@@ -209,14 +226,14 @@ public class SettingsDialog extends JDialog {
     private void browseJava() {
         JFileChooser chooser = new JFileChooser();
         chooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
-        chooser.setDialogTitle("选择 Java 可执行文件");
-        if (seedChooserFromField(chooser, javaField) && chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+        chooser.setDialogTitle(I18n.t("guard.choose.java"));
+        seedChooserFromField(chooser, javaField);
+        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
             javaField.setText(chooser.getSelectedFile().getAbsolutePath());
         }
     }
 
-    /** 若输入框里的路径存在，则把文件选择器定位到该路径 */
-    private boolean seedChooserFromField(JFileChooser chooser, JTextField field) {
+    private void seedChooserFromField(JFileChooser chooser, JTextField field) {
         String text = field.getText() == null ? "" : field.getText().trim();
         if (!text.isEmpty()) {
             File f = new File(text);
@@ -224,15 +241,20 @@ public class SettingsDialog extends JDialog {
                 chooser.setSelectedFile(f);
             }
         }
-        return true;
     }
 
-    private void onSave() {
+    /**
+     * 校验并保存守护设置（含界面语言切换）。
+     *
+     * @return 保存成功返回 true；校验或写入失败时已弹出提示并返回 false
+     */
+    public boolean save() {
         int min = (Integer) portMinSpinner.getValue();
         int max = (Integer) portMaxSpinner.getValue();
         if (min > max) {
-            JOptionPane.showMessageDialog(this, "起始端口不能大于结束端口", "设置", JOptionPane.WARNING_MESSAGE);
-            return;
+            JOptionPane.showMessageDialog(this, I18n.t("guard.err.portOrder"), I18n.t("guard.err.title"),
+                    JOptionPane.WARNING_MESSAGE);
+            return false;
         }
         boolean wantAutoStart = autoStartCheck.isSelected();
         if (AutoStartManager.isSupported()) {
@@ -241,13 +263,15 @@ public class SettingsDialog extends JDialog {
                 try {
                     AutoStartManager.setEnabled(wantAutoStart);
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(this, "设置开机自启失败：" + e.getMessage(),
-                            "设置", JOptionPane.ERROR_MESSAGE);
-                    return;
+                    JOptionPane.showMessageDialog(this, I18n.t("guard.err.autoStart", e.getMessage()),
+                            I18n.t("guard.err.title"), JOptionPane.ERROR_MESSAGE);
+                    return false;
                 }
             }
         }
 
+        LanguageChoice langChoice = (LanguageChoice) languageCombo.getSelectedItem();
+        config.setUiLanguage(langChoice == null ? I18n.SETTING_AUTO : langChoice.setting());
         config.setFkDir(fkDirField.getText().trim());
         config.setFkJar(fkJarField.getText().trim());
         config.setJavaPath(javaField.getText().trim());
@@ -259,15 +283,25 @@ public class SettingsDialog extends JDialog {
         try {
             config.save(home.resolve("guardian.properties"));
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "保存配置失败：" + e.getMessage(),
-                    "设置", JOptionPane.ERROR_MESSAGE);
-            return;
+            JOptionPane.showMessageDialog(this, I18n.t("guard.err.save", e.getMessage()), I18n.t("guard.err.title"),
+                    JOptionPane.ERROR_MESSAGE);
+            return false;
         }
+        I18n.applySetting(config.getUiLanguage());
         saved = true;
         Log.info("守护设置已保存：fkDir=" + config.getFkDir() + "，fkJar=" + config.getFkJar()
                 + "，java=" + config.getJavaPath() + "，ports=" + min + "-" + max
                 + "，autoStart=" + wantAutoStart + "，autoRestart=" + config.isAutoRestart()
-                + "，updateAutoCheck=" + config.isUpdateAutoCheck());
-        dispose();
+                + "，updateAutoCheck=" + config.isUpdateAutoCheck()
+                + "，language=" + config.getUiLanguage());
+        return true;
+    }
+
+    /** 界面语言下拉项：配置值（auto / zh / en / ja）+ 显示文案。 */
+    private record LanguageChoice(String setting, String label) {
+        @Override
+        public String toString() {
+            return label;
+        }
     }
 }

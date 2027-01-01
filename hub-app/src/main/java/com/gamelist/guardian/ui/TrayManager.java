@@ -1,34 +1,47 @@
 package com.gamelist.guardian.ui;
 
+import com.formdev.flatlaf.FlatClientProperties;
 import com.gamelist.guardian.Log;
 import com.gamelist.guardian.core.FkState;
 import com.gamelist.guardian.core.FkStatus;
 import com.gamelist.guardian.core.ProcessManager;
+import com.gamelist.guardian.i18n.I18n;
 
+import javax.swing.JMenuItem;
+import javax.swing.JPopupMenu;
+import javax.swing.JWindow;
+import javax.swing.SwingUtilities;
+import javax.swing.event.PopupMenuEvent;
+import javax.swing.event.PopupMenuListener;
 import java.awt.AWTException;
 import java.awt.EventQueue;
 import java.awt.Font;
-import java.awt.GraphicsEnvironment;
-import java.awt.MenuItem;
-import java.awt.PopupMenu;
+import java.awt.MouseInfo;
+import java.awt.Point;
+import java.awt.PointerInfo;
 import java.awt.SystemTray;
 import java.awt.TrayIcon;
+import java.awt.Window;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 /**
  * 系统托盘：菜单提供显示主窗口、启动/停止/重启 FK、打开页面、退出守护；图标提示显示当前状态。
+ *
+ * 右键菜单使用 Swing JPopupMenu（借助隐藏的 JWindow 作为 invoker），
+ * 不再使用 AWT PopupMenu 的系统原生菜单，避免 Windows 上因代码页导致的中文乱码，
+ * 并统一走界面字体与国际化文案。
  */
 public class TrayManager {
+
+    private static final long POPUP_DEBOUNCE_MS = 300;
 
     private final MainFrame frame;
     private final ProcessManager manager;
 
-    private TrayIcon trayIcon;
-    private MenuItem startItem;
-    private MenuItem stopItem;
-    private MenuItem restartItem;
-    private MenuItem homeItem;
-    private MenuItem gamemodeItem;
-    private MenuItem bigscreenItem;
+    private volatile TrayIcon trayIcon;
+    private volatile FkStatus lastStatus;
+    private long lastPopupAt;
 
     private TrayManager(MainFrame frame, ProcessManager manager) {
         this.frame = frame;
@@ -54,45 +67,101 @@ public class TrayManager {
     }
 
     private void create() throws AWTException {
-        PopupMenu popup = new PopupMenu();
+        trayIcon = new TrayIcon(Icons.loadImage(32), I18n.t("tray.tooltip", FkState.STOPPED.getLabel()));
+        trayIcon.setImageAutoSize(true);
+        trayIcon.addActionListener(e -> frame.showFromTray());
+        MouseAdapter mouse = new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                maybeShowPopup(e);
+            }
 
-        MenuItem showItem = new MenuItem("显示主窗口");
-        showItem.addActionListener(e -> frame.showFromTray());
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                maybeShowPopup(e);
+            }
 
-        startItem = new MenuItem("启动 FK");
-        startItem.addActionListener(e -> manager.requestStart());
+            private void maybeShowPopup(MouseEvent e) {
+                if (e.isPopupTrigger() || e.getButton() == MouseEvent.BUTTON3) {
+                    showPopup(e);
+                }
+            }
+        };
+        trayIcon.addMouseListener(mouse);
+        SystemTray.getSystemTray().add(trayIcon);
 
-        stopItem = new MenuItem("停止 FK");
-        stopItem.addActionListener(e -> manager.requestStop());
+        manager.addListener(this::updateTray);
+        updateTray(manager.status());
+    }
 
-        restartItem = new MenuItem("重启 FK");
-        restartItem.addActionListener(e -> manager.requestRestart());
+    /** 每次弹出时按当前状态与语言重建 Swing 菜单，老系统与高分屏下都不会出现原生菜单乱码。 */
+    private void showPopup(MouseEvent e) {
+        long now = System.currentTimeMillis();
+        if (now - lastPopupAt < POPUP_DEBOUNCE_MS) {
+            return;
+        }
+        lastPopupAt = now;
 
-        homeItem = new MenuItem("打开首页");
-        homeItem.addActionListener(e -> frame.openPage("/"));
+        JPopupMenu popup = buildPopup(manager.status());
+        JWindow holder = new JWindow();
+        try {
+            holder.setType(Window.Type.POPUP);
+        } catch (Exception ignored) {
+            // 某些平台不支持 POPUP 类型时退回普通无装饰窗口
+        }
+        Point location = pointerLocation(e);
+        holder.setBounds(location.x, location.y, 0, 0);
+        holder.setAlwaysOnTop(true);
+        holder.setVisible(true);
+        popup.addPopupMenuListener(new PopupMenuListener() {
+            @Override
+            public void popupMenuWillBecomeVisible(PopupMenuEvent ev) {
+            }
 
-        gamemodeItem = new MenuItem("打开游戏模式");
-        gamemodeItem.addActionListener(e -> frame.openGameMode());
+            @Override
+            public void popupMenuWillBecomeInvisible(PopupMenuEvent ev) {
+                SwingUtilities.invokeLater(holder::dispose);
+            }
 
-        bigscreenItem = new MenuItem("打开大屏模式");
-        bigscreenItem.addActionListener(e -> frame.openBigScreen());
+            @Override
+            public void popupMenuCanceled(PopupMenuEvent ev) {
+                SwingUtilities.invokeLater(holder::dispose);
+            }
+        });
+        popup.show(holder, 0, 0);
+    }
 
-        MenuItem checkUpdateItem = new MenuItem("检查更新");
-        checkUpdateItem.addActionListener(e -> {
+    private JPopupMenu buildPopup(FkStatus status) {
+        JPopupMenu popup = new JPopupMenu();
+        popup.setFont(UiTheme.font(Font.PLAIN, 12.5f));
+        // 注意：JPopupMenu 的 FlatLaf 样式不支持 borderWidth，写入会抛 UnknownStyleException
+        popup.putClientProperty(FlatClientProperties.STYLE,
+                "background: #121a24; foreground: #e6ebf2; borderColor: #2a3645");
+
+        JMenuItem showItem = menuItem("tray.show", frame::showFromTray);
+        JMenuItem startItem = menuItem("tray.start", manager::requestStart);
+        JMenuItem stopItem = menuItem("tray.stop", manager::requestStop);
+        JMenuItem restartItem = menuItem("tray.restart", manager::requestRestart);
+        JMenuItem homeItem = menuItem("tray.home", () -> frame.openPage("/"));
+        JMenuItem gamemodeItem = menuItem("tray.gamemode", frame::openGameMode);
+        JMenuItem bigscreenItem = menuItem("tray.bigscreen", frame::openBigScreen);
+        JMenuItem checkUpdateItem = menuItem("tray.checkUpdate", () -> {
             frame.showFromTray();
             frame.openUpdateDialog(null);
         });
+        JMenuItem exitItem = menuItem("tray.exit", frame::requestExit);
 
-        MenuItem exitItem = new MenuItem("退出守护");
-        exitItem.addActionListener(e -> frame.requestExit());
-
-        Font menuFont = resolveMenuFont();
-        popup.setFont(menuFont);
-        MenuItem[] items = {showItem, startItem, stopItem, restartItem, homeItem, gamemodeItem, bigscreenItem,
-                checkUpdateItem, exitItem};
-        for (MenuItem item : items) {
-            item.setFont(menuFont);
-        }
+        boolean running = status != null && status.state == FkState.RUNNING;
+        boolean pidActive = status != null && status.pid > 0;
+        startItem.setEnabled(status == null
+                || status.state == FkState.STOPPED
+                || (status.state == FkState.ERROR && status.pid == 0));
+        stopItem.setEnabled(pidActive && status.state != FkState.STOPPED);
+        restartItem.setEnabled(pidActive && (running || status.state == FkState.ERROR));
+        homeItem.setEnabled(running && status.port > 0);
+        // 游戏模式与大屏模式使用本机 agent 回环 UI，不依赖 FK 进程，始终可用
+        gamemodeItem.setEnabled(true);
+        bigscreenItem.setEnabled(true);
 
         popup.add(showItem);
         popup.addSeparator();
@@ -106,62 +175,65 @@ public class TrayManager {
         popup.addSeparator();
         popup.add(checkUpdateItem);
         popup.add(exitItem);
-
-        trayIcon = new TrayIcon(Icons.loadImage(32), "Frontend-Killer 守护程序", popup);
-        trayIcon.setImageAutoSize(true);
-        trayIcon.addActionListener(e -> frame.showFromTray());
-        SystemTray.getSystemTray().add(trayIcon);
-
-        manager.addListener(this::updateTray);
-        updateTray(manager.status());
+        return popup;
     }
 
-    /**
-     * 托盘弹出菜单由 AWT 原生渲染，默认菜单字体在部分系统上缺少中文字形，
-     * 这里显式选择可用的中文字体，找不到时退回逻辑字体 Dialog。
-     */
-    private static Font resolveMenuFont() {
-        String[] candidates = {"Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", "SimSun"};
-        String[] available = GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames();
-        for (String candidate : candidates) {
-            for (String family : available) {
-                if (candidate.equalsIgnoreCase(family)) {
-                    return new Font(candidate, Font.PLAIN, 12);
-                }
+    private static JMenuItem menuItem(String key, Runnable action) {
+        JMenuItem item = new JMenuItem(I18n.t(key));
+        item.setFont(UiTheme.font(Font.PLAIN, 12.5f));
+        item.setForeground(UiTheme.TEXT);
+        item.putClientProperty(FlatClientProperties.STYLE,
+                "selectionBackground: #1f2b3a; selectionForeground: #f4f8fc");
+        item.addActionListener(e -> SwingUtilities.invokeLater(action));
+        return item;
+    }
+
+    private static Point pointerLocation(MouseEvent e) {
+        try {
+            PointerInfo info = MouseInfo.getPointerInfo();
+            Point location = info == null ? null : info.getLocation();
+            if (location != null) {
+                return location;
             }
+        } catch (Exception ignored) {
         }
-        return new Font(Font.DIALOG, Font.PLAIN, 12);
+        if (e != null && e.getComponent() != null && e.getComponent().isShowing()) {
+            Point origin = e.getComponent().getLocationOnScreen();
+            return new Point(origin.x + e.getX(), origin.y + e.getY());
+        }
+        return new Point(0, 0);
     }
 
     private void updateTray(FkStatus status) {
-        if (trayIcon == null) {
+        if (status == null) {
             return;
         }
-        EventQueue.invokeLater(() -> {
-            if (trayIcon == null) {
-                return;
-            }
-            String tooltip = "Frontend-Killer 守护 - " + status.state.getLabel();
-            if (status.port > 0) {
-                tooltip = tooltip + "（端口 " + status.port + "）";
-            }
-            trayIcon.setToolTip(tooltip.length() > 120 ? tooltip.substring(0, 120) : tooltip);
+        lastStatus = status;
+        EventQueue.invokeLater(() -> applyTooltip(status));
+    }
 
-            boolean pagesEnabled = status.state == FkState.RUNNING && status.port > 0;
-            startItem.setEnabled(status.state == FkState.STOPPED
-                    || (status.state == FkState.ERROR && status.pid == 0));
-            stopItem.setEnabled(status.pid > 0 && status.state != FkState.STOPPED);
-            restartItem.setEnabled((status.state == FkState.RUNNING || status.state == FkState.ERROR) && status.pid > 0);
-            homeItem.setEnabled(pagesEnabled);
-            // 游戏模式与大屏模式 v2 一样使用本机 agent 回环 UI，不依赖 FK 进程，始终可用
-            gamemodeItem.setEnabled(true);
-            bigscreenItem.setEnabled(true);
-        });
+    private void applyTooltip(FkStatus status) {
+        TrayIcon icon = trayIcon;
+        if (icon == null || status == null) {
+            return;
+        }
+        String tooltip = I18n.t("tray.tooltip", status.state.getLabel());
+        if (status.port > 0) {
+            tooltip = I18n.t("tray.tooltip.port", tooltip, status.port);
+        }
+        icon.setToolTip(tooltip.length() > 120 ? tooltip.substring(0, 120) : tooltip);
+    }
+
+    /** 界面语言切换后刷新托盘提示文案（右键菜单每次弹出时实时读取文案）。 */
+    public void refresh() {
+        FkStatus status = lastStatus;
+        EventQueue.invokeLater(() -> applyTooltip(status != null ? status : manager.status()));
     }
 
     public void showMessage(String caption, String text) {
-        if (trayIcon != null) {
-            trayIcon.displayMessage(caption, text, TrayIcon.MessageType.INFO);
+        TrayIcon icon = trayIcon;
+        if (icon != null) {
+            icon.displayMessage(caption, text, TrayIcon.MessageType.INFO);
         }
     }
 

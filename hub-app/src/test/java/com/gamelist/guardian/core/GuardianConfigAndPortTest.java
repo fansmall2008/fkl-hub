@@ -30,6 +30,7 @@ class GuardianConfigAndPortTest {
         config.setUpdateApiBase("https://mirror.example.com/api");
         config.setUpdateHubRepo("me/hub-mirror");
         config.setUpdateFkRepo("me/fk-mirror");
+        config.setGithubToken("ghp_token123");
         config.save(file);
 
         GuardianConfig loaded = GuardianConfig.load(file);
@@ -45,6 +46,7 @@ class GuardianConfigAndPortTest {
         assertEquals("https://mirror.example.com/api", loaded.getUpdateApiBase());
         assertEquals("me/hub-mirror", loaded.getUpdateHubRepo());
         assertEquals("me/fk-mirror", loaded.getUpdateFkRepo());
+        assertEquals("ghp_token123", loaded.getGithubToken());
     }
 
     @Test
@@ -60,6 +62,23 @@ class GuardianConfigAndPortTest {
         assertEquals(GuardianConfig.DEFAULT_UPDATE_API_BASE, loaded.getUpdateApiBase());
         assertEquals(GuardianConfig.DEFAULT_UPDATE_HUB_REPO, loaded.getUpdateHubRepo());
         assertEquals(GuardianConfig.DEFAULT_UPDATE_FK_REPO, loaded.getUpdateFkRepo());
+        assertEquals("", loaded.getGithubToken());
+    }
+
+    @Test
+    void githubTokenNormalizesWhitespaceAndBearerPrefix() {
+        GuardianConfig config = new GuardianConfig();
+        assertEquals("", config.getGithubToken());
+        config.setGithubToken("  ghp_abc  ");
+        assertEquals("ghp_abc", config.getGithubToken());
+        config.setGithubToken("Bearer ghp_xyz");
+        assertEquals("ghp_xyz", config.getGithubToken());
+        config.setGithubToken("bearer   ghp_123");
+        assertEquals("ghp_123", config.getGithubToken());
+        config.setGithubToken("   ");
+        assertEquals("", config.getGithubToken());
+        config.setGithubToken(null);
+        assertEquals("", config.getGithubToken());
     }
 
     @Test

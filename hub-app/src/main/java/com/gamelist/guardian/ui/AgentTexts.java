@@ -2,6 +2,7 @@ package com.gamelist.guardian.ui;
 
 import com.fkl.hub.agent.fk.FkAgentLink;
 import com.fkl.hub.agent.launch.LaunchManager;
+import com.gamelist.guardian.i18n.I18n;
 
 import java.time.Instant;
 import java.time.ZoneId;
@@ -17,7 +18,7 @@ final class AgentTexts {
     private AgentTexts() {
     }
 
-    /** 简短状态（主窗口状态区）。 */
+    /** 简短状态（环境设置 › FK 对接）。 */
     static String fkStatusShort(FkAgentLink.Status s) {
         if (s == null) {
             return "-";
@@ -25,17 +26,40 @@ final class AgentTexts {
         switch (s.state()) {
             case CONNECTED:
                 int count = s.playableSystems() == null ? 0 : s.playableSystems().size();
-                return "已连接 FK（可游玩 " + count + " 个系统）";
+                return I18n.t("agent.fk.connected", count);
             case CONNECTING:
-                return "正在连接 FK…";
+                return I18n.t("agent.fk.connecting");
             case UNCONFIGURED:
-                return nonBlank(s.message(), "未配置 FK 连接");
+                return nonBlank(s.message(), I18n.t("agent.fk.unconfigured"));
             case UNAUTHORIZED:
-                return nonBlank(s.message(), "设备令牌失效，请重新配对");
+                return nonBlank(s.message(), I18n.t("agent.fk.unauthorized"));
             case ERROR:
-                return "连接异常：" + nonBlank(s.message(), "未知错误");
+                return I18n.t("agent.fk.error", nonBlank(s.message(), I18n.t("agent.fk.unknownError")));
             case STOPPED:
-                return "已停止";
+                return I18n.t("agent.fk.stopped");
+            default:
+                return String.valueOf(s.state());
+        }
+    }
+
+    /** 主窗口指标用的超短状态。 */
+    static String fkStatusMetric(FkAgentLink.Status s) {
+        if (s == null) {
+            return I18n.t("agent.fk.dash");
+        }
+        switch (s.state()) {
+            case CONNECTED:
+                return I18n.t("agent.short.connected");
+            case CONNECTING:
+                return I18n.t("agent.short.connecting");
+            case UNCONFIGURED:
+                return I18n.t("agent.short.unconfigured");
+            case UNAUTHORIZED:
+                return I18n.t("agent.short.unauthorized");
+            case ERROR:
+                return I18n.t("agent.short.error");
+            case STOPPED:
+                return I18n.t("agent.short.stopped");
             default:
                 return String.valueOf(s.state());
         }
@@ -52,11 +76,11 @@ final class AgentTexts {
             sb.append(" · FK ").append(s.serverVersion());
         }
         if (s.controlSupported()) {
-            sb.append(" · 控制通道可用");
+            sb.append(" · ").append(I18n.t("agent.fk.controlReady"));
         }
         if (s.lastHeartbeatAt() > 0) {
-            sb.append(" · 最近心跳 ").append(TIME_FORMAT.format(
-                    Instant.ofEpochMilli(s.lastHeartbeatAt()).atZone(ZoneId.systemDefault())));
+            sb.append(" · ").append(I18n.t("agent.fk.lastHeartbeat", TIME_FORMAT.format(
+                    Instant.ofEpochMilli(s.lastHeartbeatAt()).atZone(ZoneId.systemDefault()))));
         }
         return sb.toString();
     }
@@ -64,9 +88,9 @@ final class AgentTexts {
     /** 当前由本机启动的游戏。 */
     static String gameStatus(LaunchManager.Status s) {
         if (s == null || !s.running()) {
-            return "未运行";
+            return I18n.t("agent.game.idle");
         }
-        return s.gameName() + "（" + s.systemKey() + " · " + s.coreId() + "）";
+        return I18n.t("agent.game.running", s.gameName(), s.systemKey(), s.coreId());
     }
 
     private static String nonBlank(String value, String fallback) {

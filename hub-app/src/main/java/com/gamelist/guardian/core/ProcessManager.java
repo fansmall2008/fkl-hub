@@ -1,6 +1,7 @@
 package com.gamelist.guardian.core;
 
 import com.gamelist.guardian.Log;
+import com.gamelist.guardian.i18n.I18n;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -66,7 +67,7 @@ public class ProcessManager {
             .connectTimeout(Duration.ofSeconds(2))
             .build();
 
-    private volatile FkStatus status = FkStatus.stopped("未运行");
+    private volatile FkStatus status = FkStatus.stopped(I18n.t("proc.msg.notRunning"));
 
     // 以下运行态字段只在 controlExecutor 线程中读写
     private Process process;
@@ -147,7 +148,7 @@ public class ProcessManager {
                 startInternal();
             } catch (Exception e) {
                 Log.error("启动 FK 失败", e);
-                failStart("启动失败: " + e.getMessage());
+                failStart(I18n.t("proc.msg.startFailed", e.getMessage()));
             }
         });
     }
@@ -169,7 +170,7 @@ public class ProcessManager {
                 startInternal();
             } catch (Exception e) {
                 Log.error("重启 FK 失败", e);
-                failStart("重启失败: " + e.getMessage());
+                failStart(I18n.t("proc.msg.restartFailed", e.getMessage()));
             }
         });
     }
@@ -415,22 +416,22 @@ public class ProcessManager {
 
         Path fkDir = resolveFkDir();
         if (fkDir == null) {
-            failStart("未找到 FK 主程序目录，请在「设置」中指定 FK 目录");
+            failStart(I18n.t("proc.msg.noFkDir"));
             return;
         }
         Path jar = resolveFkJar(fkDir);
         if (jar == null) {
-            failStart("在 " + fkDir + " 下未找到 webGamelistOper-*.jar，请在「设置」中指定 FK JAR");
+            failStart(I18n.t("proc.msg.noJar", fkDir));
             return;
         }
         String javaExe = resolveJavaExecutable();
         if (javaExe == null || javaExe.isBlank()) {
-            failStart("未找到可用的 Java 运行时，请在「设置」中指定 Java 可执行文件");
+            failStart(I18n.t("proc.msg.noJava"));
             return;
         }
         int port = PortFinder.findFreePort(config.getPortMin(), config.getPortMax());
         if (port < 0) {
-            failStart("端口 " + config.getPortMin() + "-" + config.getPortMax() + " 均被占用，无法启动");
+            failStart(I18n.t("proc.msg.noPort", config.getPortMin(), config.getPortMax()));
             return;
         }
 
@@ -441,7 +442,7 @@ public class ProcessManager {
         adoptedPid = 0;
         startedAtMillis = 0;
         idleTicks = 0;
-        update(FkState.STARTING, 0, port, 0, false, false, "正在启动（端口 " + port + "）…", null);
+        update(FkState.STARTING, 0, port, 0, false, false, I18n.t("proc.msg.startingPort", port), null);
         Log.info("启动 FK: " + javaExe + " -jar " + jar + " --server.port=" + port + "（工作目录 " + fkDir + "）");
 
         try {
@@ -468,7 +469,7 @@ public class ProcessManager {
             writeStateFile(pid, port, token, System.currentTimeMillis());
             Log.info("FK 进程已创建，PID=" + pid + "，等待探活…");
             update(FkState.STARTING, pid, port, 0, false, false,
-                    "正在启动（端口 " + port + "，PID " + pid + "）…", null);
+                    I18n.t("proc.msg.startingPortPid", port, pid), null);
 
             int timeoutSeconds = Math.max(10, config.getHealthTimeoutSeconds());
             long deadline = System.currentTimeMillis() + timeoutSeconds * 1000L;
@@ -476,7 +477,7 @@ public class ProcessManager {
                 if (!p.isAlive()) {
                     int exitCode = p.exitValue();
                     resetRuntimeState();
-                    String message = "FK 进程提前退出（退出码 " + exitCode + "），请查看日志";
+                    String message = I18n.t("proc.msg.exitedEarly", exitCode);
                     Log.error(message);
                     update(FkState.ERROR, 0, port, 0, false, false, message, exitCode);
                     return;
@@ -486,7 +487,7 @@ public class ProcessManager {
                     startedAtMillis = now;
                     restartAttempts = 0;
                     Log.info("FK 启动成功，PID=" + pid + "，端口=" + port + "，地址 http://127.0.0.1:" + port);
-                    update(FkState.RUNNING, pid, port, now, true, false, "运行中", null);
+                    update(FkState.RUNNING, pid, port, now, true, false, I18n.t("proc.msg.running"), null);
                     return;
                 }
                 try {
@@ -500,12 +501,12 @@ public class ProcessManager {
             Log.error("FK 启动超时（" + timeoutSeconds + " 秒内未通过探活），尝试结束进程 PID=" + pid);
             forceStopProcess(p, port, token);
             resetRuntimeState();
-            update(FkState.ERROR, 0, port, 0, false, false, "启动超时，请查看日志",
+            update(FkState.ERROR, 0, port, 0, false, false, I18n.t("proc.msg.startTimeout"),
                     p.isAlive() ? null : safeExitValue(p));
         } catch (Exception e) {
             Log.error("启动 FK 失败", e);
             resetRuntimeState();
-            failStart("启动失败: " + e.getMessage());
+            failStart(I18n.t("proc.msg.startFailed", e.getMessage()));
         }
     }
 
@@ -522,7 +523,7 @@ public class ProcessManager {
         boolean hasAdopted = !hasOwned && adopted && adoptedPid > 0;
         if (!hasOwned && !hasAdopted) {
             resetRuntimeState();
-            update(FkState.STOPPED, 0, 0, 0, false, false, forRestart ? "准备重启…" : "已停止", null);
+            update(FkState.STOPPED, 0, 0, 0, false, false, forRestart ? I18n.t("proc.msg.preparingRestart") : I18n.t("proc.msg.stopped"), null);
             return;
         }
 
@@ -532,7 +533,7 @@ public class ProcessManager {
         boolean graceful = !token.isEmpty() && port > 0;
         Log.info("停止 FK（PID=" + pid + "，端口=" + port + (graceful ? "，优先优雅停机" : "，无停机令牌，直接结束进程") + "）");
         update(FkState.STOPPING, pid, port, startedAtMillis, false, hasAdopted,
-                forRestart ? "正在重启…" : "正在停止…", null);
+                forRestart ? I18n.t("proc.msg.restarting") : I18n.t("proc.msg.stopping"), null);
 
         if (hasOwned) {
             if (graceful) {
@@ -570,7 +571,7 @@ public class ProcessManager {
         Integer exitCode = hasOwned ? safeExitValue(p) : null;
         resetRuntimeState();
         Log.info("FK 已停止" + (forRestart ? "，准备重启" : ""));
-        update(FkState.STOPPED, 0, 0, 0, false, false, forRestart ? "准备重启…" : "已停止", exitCode);
+        update(FkState.STOPPED, 0, 0, 0, false, false, forRestart ? I18n.t("proc.msg.preparingRestart") : I18n.t("proc.msg.stopped"), exitCode);
     }
 
     /** 启动超时后的清理 */
@@ -645,7 +646,7 @@ public class ProcessManager {
                         int exitCode = process.exitValue();
                         long ranMillis = startedAtMillis > 0 ? System.currentTimeMillis() - startedAtMillis : 0;
                         resetRuntimeState();
-                        String message = "FK 异常退出（退出码 " + exitCode + "）";
+                        String message = I18n.t("proc.msg.crashed", exitCode);
                         Log.error(message);
                         update(FkState.STOPPED, 0, 0, 0, false, false, message, exitCode);
                         if (config.isAutoRestart()) {
@@ -656,7 +657,7 @@ public class ProcessManager {
                         if (healthy != s.healthy) {
                             Log.info(healthy ? "FK 探活恢复正常" : "FK 探活失败（进程仍在运行）");
                             update(FkState.RUNNING, s.pid, s.port, s.startedAt, healthy, false,
-                                    healthy ? "运行中" : "运行中（探活无响应）", null);
+                                    healthy ? I18n.t("proc.msg.running") : I18n.t("proc.msg.runningUnhealthy"), null);
                         }
                     }
                 } else if (adopted && adoptedPid > 0) {
@@ -664,12 +665,12 @@ public class ProcessManager {
                     if (handle == null || !handle.isAlive()) {
                         Log.info("接管的 FK 外部实例已退出（PID=" + adoptedPid + "）");
                         resetRuntimeState();
-                        update(FkState.STOPPED, 0, 0, 0, false, false, "外部实例已退出", null);
+                        update(FkState.STOPPED, 0, 0, 0, false, false, I18n.t("proc.msg.externalExited"), null);
                     } else {
                         boolean healthy = HealthProbe.isFkAlive(s.port);
                         if (healthy != s.healthy) {
                             update(FkState.RUNNING, s.pid, s.port, s.startedAt, healthy, true,
-                                    healthy ? "运行中（外部实例）" : "运行中（外部实例，探活无响应）", null);
+                                    healthy ? I18n.t("proc.msg.runningAdopted") : I18n.t("proc.msg.runningAdoptedUnhealthy"), null);
                         }
                     }
                 }
@@ -715,7 +716,7 @@ public class ProcessManager {
                 + "，PID=" + external.pid() + "，端口=" + external.port()
                 + "，已接管" + (external.token().isEmpty() ? "（无停机令牌）" : "（含停机令牌，可优雅停机）"));
         update(FkState.RUNNING, external.pid(), external.port(), external.startMillis(), true, true,
-                "运行中（外部实例）", null);
+                I18n.t("proc.msg.runningAdopted"), null);
     }
 
     private ExternalInstance findExternalInstance() {
@@ -801,7 +802,7 @@ public class ProcessManager {
                             startInternal();
                         } catch (Exception e) {
                             Log.error("自动重启失败", e);
-                            failStart("自动重启失败: " + e.getMessage());
+                            failStart(I18n.t("proc.msg.autoRestartFailed", e.getMessage()));
                         }
                     }
                 });
