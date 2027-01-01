@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大屏幕模式 · Frontend-Killer</title>
+    <link rel="stylesheet" href="/css/bigscreen.css">
+</head>
+<body class="bs-page">
+<div id="bsStage" class="bs-stage">
+
+    <!-- ============ Splash ============ -->
+    <div id="bsSplash" class="bs-splash hidden">
+        <div class="bs-splash-inner">
+            <div class="bs-splash-logo">🎮</div>
+            <div class="bs-splash-brand">Frontend-Killer</div>
+            <div class="bs-splash-tagline" data-i18n="bs_splash_tagline">你的复古游戏大厅</div>
+            <button class="bs-splash-start bs-btn bs-btn-primary" data-focusable data-action="splash-enter" data-i18n="bs_splash_press_start">点击进入</button>
+            <div class="bs-splash-hint" data-i18n="bs_splash_hint">点击 · 按任意键 · 手柄 A 开始</div>
+        </div>
+    </div>
+
+    <!-- ============ 提示条 ============ -->
+    <div id="bsTipBar" class="bs-tip-bar hidden"></div>
+
+    <!-- ============ 顶栏 ============ -->
+    <header class="bs-topbar" id="bsTopbar">
+        <div class="bs-topbar-left">
+            <span class="bs-logo">🎮</span>
+            <span class="bs-brand" data-i18n="bs_title">大屏幕模式</span>
+        </div>
+        <nav class="bs-topbar-nav">
+            <button class="bs-nav-btn bs-nav-active" data-focusable data-action="nav-view" data-nav="platforms" data-i18n="bs_nav_library">游戏库</button>
+            <button class="bs-nav-btn" data-focusable data-action="nav-view" data-nav="steam" data-i18n="bs_nav_steam">Steam</button>
+            <button class="bs-nav-btn" data-focusable data-action="nav-view" data-nav="local" data-i18n="bs_nav_local">本地游戏</button>
+            <button class="bs-nav-btn" data-focusable data-action="nav-view" data-nav="settings" data-i18n="bs_nav_settings">设置</button>
+        </nav>
+        <div class="bs-topbar-right">
+            <div id="bsGamepadStatus" class="bs-gamepad-status" title="手柄状态">
+                <span class="bs-gp-dot"></span>
+                <span id="bsGamepadText" class="bs-gp-text" data-i18n="bs_gamepad_press_any">按任意键连接手柄</span>
+            </div>
+            <div id="bsFkStatus" class="bs-fk-status">
+                <span class="bs-fk-dot"></span>
+                <span id="bsFkText" class="bs-fk-text">…</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============ 视图容器 ============ -->
+    <main class="bs-content">
+
+        <!-- 平台视图 -->
+        <section id="bsPlatformsView" class="bs-view bs-view-platforms">
+            <div class="bs-view-head">
+                <h1 class="bs-view-title" data-i18n="bs_library">游戏库</h1>
+                <div class="bs-view-hint" data-i18n="bs_select_platform_hint">选择一个平台开始游玩</div>
+            </div>
+            <div id="bsPlatformsLoading" class="bs-loading" data-i18n="bs_loading">加载中…</div>
+            <div id="bsPlatformRail" class="bs-platform-rail bs-scroll"></div>
+            <div id="bsPlatformsEmpty" class="bs-empty-hint hidden">
+                <div id="bsPlatformsEmptyText" class="bs-empty-text"></div>
+                <div class="bs-empty-actions">
+                    <button class="bs-btn bs-btn-primary" data-focusable data-action="nav-view" data-nav="settings" data-i18n="bs_go_enable">前往设置启用平台</button>
+                    <button class="bs-btn" data-focusable data-action="platforms-reload" data-i18n="bs_retry">重试</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 游戏列表 + 详情 -->
+        <section id="bsGamesView" class="bs-view bs-view-games hidden">
+            <div class="bs-games-main">
+                <div class="bs-games-head">
+                    <button class="bs-btn bs-btn-ghost bs-back-btn" data-focusable data-action="back">← <span data-i18n="bs_back">返回</span></button>
+                    <div class="bs-games-titles">
+                        <h1 id="bsGamesTitle" class="bs-view-title"></h1>
+                        <div id="bsGamesSubtitle" class="bs-view-hint"></div>
+                    </div>
+                </div>
+                <div id="bsGameGrid" class="bs-game-grid bs-scroll"></div>
+                <div id="bsGamesState" class="bs-games-state hidden"></div>
+                <div id="bsGamesPager" class="bs-pager">
+                    <button class="bs-btn bs-pager-btn" data-focusable data-action="page" data-page="prev" data-i18n="bs_prev_page">上一页</button>
+                    <span id="bsGamesPagerInfo" class="bs-pager-info"></span>
+                    <button class="bs-btn bs-pager-btn" data-focusable data-action="page" data-page="next" data-i18n="bs_next_page">下一页</button>
+                </div>
+            </div>
+            <aside id="bsDetail" class="bs-detail hidden"></aside>
+        </section>
+
+        <!-- Steam 视图 -->
+        <section id="bsSteamView" class="bs-view bs-view-list hidden">
+            <div class="bs-view-head bs-view-head-row">
+                <div>
+                    <h1 class="bs-view-title" data-i18n="bs_steam_title">Steam 游戏</h1>
+                    <div id="bsSteamSubtitle" class="bs-view-hint" data-i18n="bs_steam_subtitle">本地 Steam 库中已安装的游戏（仅本机可见）</div>
+                </div>
+                <div class="bs-head-actions">
+                    <button class="bs-btn" data-focusable data-action="steam-refresh" data-i18n="bs_steam_refresh">刷新 Steam 库</button>
+                </div>
+            </div>
+            <div id="bsSteamGrid" class="bs-game-grid bs-scroll bs-steam-grid"></div>
+            <div id="bsSteamEmpty" class="bs-empty-hint hidden">
+                <div id="bsSteamNote" class="bs-empty-text"></div>
+            </div>
+        </section>
+
+        <!-- 本地游戏视图 -->
+        <section id="bsLocalView" class="bs-view bs-view-list hidden">
+            <div class="bs-view-head bs-view-head-row">
+                <div>
+                    <h1 class="bs-view-title" data-i18n="bs_local_title">本地游戏</h1>
+                    <div id="bsLocalSubtitle" class="bs-view-hint" data-i18n="bs_local_subtitle">本机启动的自定义游戏（仅本机可见）</div>
+                </div>
+                <div class="bs-head-actions">
+                    <button class="bs-btn bs-btn-primary" data-focusable data-action="local-add" data-i18n="bs_local_add">添加本地游戏</button>
+                </div>
+            </div>
+            <div id="bsLocalGrid" class="bs-game-grid bs-scroll"></div>
+            <div id="bsLocalEmpty" class="bs-empty-hint hidden">
+                <div class="bs-empty-text" data-i18n="bs_local_empty">还没有本地游戏，点击「添加本地游戏」创建。</div>
+            </div>
+        </section>
+
+        <!-- 设置视图 -->
+        <section id="bsSettingsView" class="bs-view bs-view-settings hidden">
+            <div class="bs-view-head">
+                <h1 class="bs-view-title" data-i18n="bs_settings_title">大屏设置</h1>
+            </div>
+            <div id="bsSettingsTabs" class="bs-settings-tabs">
+                <button class="bs-tab bs-tab-active" data-focusable data-action="settings-tab" data-tab="theme" data-i18n="bs_tab_theme">主题</button>
+                <button class="bs-tab" data-focusable data-action="settings-tab" data-tab="platforms" data-i18n="bs_tab_platforms">可玩平台</button>
+                <button class="bs-tab" data-focusable data-action="settings-tab" data-tab="inherit" data-i18n="bs_tab_inherit">核心 / BIOS 继承</button>
+                <button class="bs-tab" data-focusable data-action="settings-tab" data-tab="about" data-i18n="bs_tab_about">关于</button>
+            </div>
+            <div id="bsSettingsBody" class="bs-settings-body bs-scroll"></div>
+        </section>
+    </main>
+
+    <!-- ============ 启动覆盖层 ============ -->
+    <div id="bsLaunchOverlay" class="bs-overlay hidden">
+        <div class="bs-overlay-card bs-launch-card">
+            <div id="bsLaunchSpinner" class="bs-launch-spinner"></div>
+            <div id="bsLaunchTitle" class="bs-launch-title"></div>
+            <div id="bsLaunchProgress" class="bs-launch-progress"></div>
+            <div class="bs-overlay-actions">
+                <button id="bsLaunchStopBtn" class="bs-btn bs-btn-danger hidden" data-focusable data-action="launch-stop" data-i18n="bs_stop_game">停止游戏</button>
+                <button id="bsLaunchCloseBtn" class="bs-btn hidden" data-focusable data-action="launch-close" data-i18n="bs_close">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ 配置覆盖层（核心 / BIOS 继承编辑器） ============ -->
+    <div id="bsConfigOverlay" class="bs-overlay hidden">
+        <div class="bs-overlay-card bs-config-card">
+            <div class="bs-config-head">
+                <div id="bsConfigTitle" class="bs-overlay-title"></div>
+                <button class="bs-btn bs-btn-ghost" data-focusable data-action="config-close" data-i18n="bs_close">关闭</button>
+            </div>
+            <div id="bsConfigBody" class="bs-config-body bs-scroll"></div>
+        </div>
+    </div>
+
+    <!-- ============ 本地游戏编辑覆盖层 ============ -->
+    <div id="bsLocalEditor" class="bs-overlay hidden">
+        <div class="bs-overlay-card bs-local-editor-card">
+            <div class="bs-config-head">
+                <div id="bsLocalEditorTitle" class="bs-overlay-title" data-i18n="bs_local_add">添加本地游戏</div>
+                <button class="bs-btn bs-btn-ghost" data-focusable data-action="local-cancel" data-i18n="bs_cancel">取消</button>
+            </div>
+            <div class="bs-config-body bs-scroll">
+                <form id="bsLocalForm" class="bs-form" autocomplete="off">
+                    <input type="hidden" id="bsLocalId">
+                    <label class="bs-field">
+                        <span data-i18n="bs_local_name">名称</span>
+                        <input id="bsLocalName" class="bs-input" type="text" required data-focusable>
+                    </label>
+                    <label class="bs-field">
+                        <span data-i18n="bs_local_command">启动命令</span>
+                        <input id="bsLocalCommand" class="bs-input" type="text" required data-focusable>
+                    </label>
+                    <label class="bs-field">
+                        <span data-i18n="bs_local_args">启动参数</span>
+                        <input id="bsLocalArgs" class="bs-input" type="text" data-focusable>
+                    </label>
+                    <label class="bs-field">
+                        <span data-i18n="bs_local_workdir">工作目录</span>
+                        <input id="bsLocalWorkdir" class="bs-input" type="text" data-focusable>
+                    </label>
+                    <label class="bs-field">
+                        <span data-i18n="bs_local_cover">封面（URL 或相对路径）</span>
+                        <input id="bsLocalCover" class="bs-input" type="text" data-focusable>
+                    </label>
+                    <label class="bs-field">
+                        <span data-i18n="bs_local_system">机种（可选）</span>
+                        <input id="bsLocalSystem" class="bs-input" type="text" data-focusable>
+                    </label>
+                    <div class="bs-form-actions">
+                        <button type="button" class="bs-btn" data-focusable data-action="local-cancel" data-i18n="bs_cancel">取消</button>
+                        <button type="button" class="bs-btn bs-btn-primary" data-focusable data-action="local-save" data-i18n="bs_inherit_save">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ 退出确认 ============ -->
+    <div id="bsExitConfirm" class="bs-overlay hidden">
+        <div class="bs-overlay-card bs-confirm-card">
+            <div class="bs-overlay-title" data-i18n="bs_exit_confirm_title">退出大屏模式？</div>
+            <div class="bs-overlay-actions">
+                <button class="bs-btn" data-focusable data-action="exit-confirm-no" data-i18n="bs_cancel">取消</button>
+                <button class="bs-btn bs-btn-danger" data-focusable data-action="exit-confirm-yes" data-i18n="bs_exit">退出</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ Toast ============ -->
+    <div id="bsToast" class="bs-toast hidden"></div>
+</div>
+
+<script src="/js/i18n.js"></script>
+<script src="/js/sound-engine.js"></script>
+<script src="/js/bigscreen-nav.js"></script>
+<script src="/js/bigscreen-gamepad.js"></script>
+<script src="/js/theme.js"></script>
+<script src="/js/settings.js"></script>
+<script src="/js/bigscreen.js"></script>
+</body>
+</html>

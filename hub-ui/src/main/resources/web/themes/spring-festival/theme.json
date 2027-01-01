@@ -1,0 +1,49 @@
+{
+  "id": "spring-festival",
+  "extends": "default",
+  "name": "春节",
+  "author": "Frontend-Killer",
+  "version": "1.0.0",
+  "description": "中国农历新年主题：中国红与鎏金配色，鞭炮串与饺子元素，大屏幕与本地游戏模式通用；点击木鱼、切换小鼓、启动鞭炮等节日音效。",
+  "style": {
+    "--bg-base": "#1a0608",
+    "--bg-surface": "#260a0c",
+    "--bg-elevated": "#331012",
+    "--bg-overlay": "#45161a",
+    "--bg-glass": "rgba(26, 6, 8, 0.86)",
+    "--border-default": "rgba(255, 213, 128, 0.14)",
+    "--border-hover": "rgba(255, 213, 128, 0.3)",
+    "--border-accent": "rgba(246, 196, 83, 0.55)",
+    "--text-primary": "#fff3dc",
+    "--text-secondary": "#e6bf95",
+    "--text-tertiary": "#b08565",
+    "--accent-primary": "#f6c453",
+    "--accent-primary-hover": "#ffd97a",
+    "--accent-primary-glow": "rgba(246, 196, 83, 0.3)",
+    "--accent-primary-subtle": "rgba(246, 196, 83, 0.14)",
+    "--accent-secondary": "#e2452f",
+    "--accent-success": "#6bcb77",
+    "--accent-success-subtle": "rgba(107, 203, 119, 0.14)",
+    "--accent-warning": "#ffb347",
+    "--accent-warning-subtle": "rgba(255, 179, 71, 0.14)",
+    "--accent-danger": "#ff5c5c",
+    "--accent-danger-subtle": "rgba(255, 92, 92, 0.14)",
+    "--accent-info": "#7dd3fc",
+    "--gradient-hero": "linear-gradient(135deg, #ffd166 0%, #f6c453 30%, #e2452f 68%, #ffd166 100%)",
+    "--shadow-card": "0 12px 32px rgba(0, 0, 0, 0.45)",
+    "--shadow-focus": "0 0 0 4px var(--accent-primary-glow), 0 18px 44px rgba(0, 0, 0, 0.55)",
+    "--shade-strength": "0.8"
+  },
+  "sounds": {
+    "enabled": true,
+    "volume": 0.65,
+    "events": {
+      "click":   { "type": "file", "src": "/api/themes/spring-festival/sounds/click.wav",   "volume": 0.7 },
+      "toggle":  { "type": "file", "src": "/api/themes/spring-festival/sounds/toggle.wav",  "volume": 0.7 },
+      "back":    { "type": "file", "src": "/api/themes/spring-festival/sounds/back.wav",    "volume": 0.7 },
+      "error":   { "type": "file", "src": "/api/themes/spring-festival/sounds/error.wav",   "volume": 0.7 },
+      "launch":  { "type": "file", "src": "/api/themes/spring-festival/sounds/launch.wav",  "volume": 0.75 },
+      "startup": { "type": "file", "src": "/api/themes/spring-festival/sounds/startup.wav", "volume": 0.7 }
+    }
+  }
+}

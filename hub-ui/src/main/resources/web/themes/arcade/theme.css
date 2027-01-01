@@ -1,0 +1,50 @@
+/*
+ * arcade/theme.css — 示例主题的进阶皮肤：CRT 扫描线 + 街机霓虹焦点。
+ * 仅使用暴露的 class 与 CSS 变量，不包含任何 JavaScript。
+ */
+
+/* CRT 扫描线层（不拦截鼠标事件，层级在内容之上但低于覆盖层） */
+.bs-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 40;
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.16) 0px,
+        rgba(0, 0, 0, 0.16) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+    mix-blend-mode: multiply;
+    opacity: 0.55;
+}
+
+/* 四角暗角，增强老式显像管质感 */
+.bs-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 39;
+    background: radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.5) 100%);
+}
+
+/* 街机霓虹焦点环 */
+.bs-focused {
+    outline: 3px solid var(--accent-primary);
+    outline-offset: 3px;
+    box-shadow: var(--shadow-focus);
+}
+
+.bs-platform-card.bs-focused,
+.bs-game-card.bs-focused {
+    transform: translateY(-4px) scale(1.035);
+}
+
+/* 卡片标题等宽像素感 */
+.bs-game-title,
+.bs-platform-name {
+    letter-spacing: 0.02em;
+}

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏模式 · Frontend-Killer</title>
+    <link rel="stylesheet" href="/css/gamemode.css">
+</head>
+<body class="gm-page">
+<div id="gmApp" class="gm-app">
+
+    <!-- ============ 顶栏 ============ -->
+    <header class="gm-topbar">
+        <div class="gm-brand">
+            <span class="gm-logo">🎮</span>
+            <span class="gm-brand-title" data-i18n="gm_title">游戏模式</span>
+            <span id="gmFkBadge" class="gm-badge">
+                <span id="gmFkDot" class="gm-dot"></span>
+                <span id="gmFkText">…</span>
+            </span>
+        </div>
+        <nav id="gmTabs" class="gm-tabs" role="tablist">
+            <button type="button" class="gm-tab gm-tab-active" role="tab" data-action="switch-tab" data-tab="platforms" data-i18n="gm_tab_platforms">选择平台</button>
+            <button type="button" class="gm-tab" role="tab" data-action="switch-tab" data-tab="library" data-i18n="gm_tab_library">游戏库</button>
+            <button type="button" class="gm-tab" role="tab" data-action="switch-tab" data-tab="systems" data-i18n="gm_tab_systems">系统设置</button>
+        </nav>
+        <div class="gm-topbar-right">
+            <span id="gmRaBadge" class="gm-badge">
+                <span id="gmRaDot" class="gm-dot"></span>
+                <span id="gmRaText">RetroArch</span>
+            </span>
+            <button type="button" id="gmLangBtn" class="gm-btn gm-btn-ghost gm-btn-sm" data-action="switch-lang" title="切换语言">中 / EN / 日</button>
+        </div>
+    </header>
+
+    <!-- ============ 运行状态条 ============ -->
+    <div id="gmLaunchBar" class="gm-launch-bar gm-hidden">
+        <div class="gm-launch-main">
+            <span id="gmLaunchDot" class="gm-launch-dot"></span>
+            <div class="gm-launch-info">
+                <div id="gmLaunchTitle" class="gm-launch-title"></div>
+                <div id="gmLaunchProgress" class="gm-launch-progress gm-hidden"></div>
+                <div id="gmLaunchTrack" class="gm-launch-track gm-hidden">
+                    <div id="gmLaunchFill" class="gm-launch-fill"></div>
+                </div>
+            </div>
+        </div>
+        <div class="gm-launch-actions">
+            <button type="button" id="gmLaunchStop" class="gm-btn gm-btn-danger gm-hidden" data-action="stop-game" data-i18n="bs_stop_game">停止游戏</button>
+            <button type="button" id="gmLaunchDismiss" class="gm-btn gm-btn-ghost gm-btn-sm gm-hidden" data-action="launch-dismiss" data-i18n="gm_dismiss">关闭</button>
+        </div>
+    </div>
+
+    <!-- ============ 未连接 FK ============ -->
+    <section id="gmDisconnected" class="gm-disconnected gm-hidden">
+        <div class="gm-disconnected-card">
+            <div class="gm-disconnected-icon">🔌</div>
+            <h1 data-i18n="bs_fk_disconnected">未连接 Frontend-Killer</h1>
+            <p id="gmDisconnectedMsg"></p>
+            <p data-i18n="bs_fk_disconnected_hint">请在环境设置中完成 FK 对接，然后回到这里。</p>
+            <div class="gm-disconnected-actions">
+                <button type="button" class="gm-btn gm-btn-primary" data-action="retry-fk" data-i18n="bs_retry">重试</button>
+                <button type="button" id="gmOpenHubSettings" class="gm-btn gm-hidden" data-action="open-hub-settings" data-i18n="gm_open_hub_settings">打开环境设置</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ 主区域 ============ -->
+    <main id="gmMain" class="gm-main">
+
+        <!-- 选择平台 -->
+        <section id="gmViewPlatforms" class="gm-view">
+            <div class="gm-view-head">
+                <div>
+                    <h1 class="gm-view-title" data-i18n="gm_tab_platforms">选择平台</h1>
+                    <p class="gm-view-hint" data-i18n="gm_platforms_hint">选择要游玩的平台；「可玩」开关与大屏模式共用，可在此修正平台对应的系统。</p>
+                </div>
+                <div class="gm-view-actions">
+                    <button type="button" class="gm-btn" data-action="refresh-platforms" data-i18n="bs_app_refresh">刷新数据</button>
+                </div>
+            </div>
+            <div id="gmPlatformsState" class="gm-inline-state gm-hidden"></div>
+            <div id="gmPlatformGrid" class="gm-platform-grid"></div>
+        </section>
+
+        <!-- 游戏库 -->
+        <section id="gmViewLibrary" class="gm-view gm-view-library gm-hidden">
+            <div class="gm-library-layout">
+                <aside id="gmLibrarySide" class="gm-library-side"></aside>
+                <div class="gm-library-main">
+                    <div class="gm-library-toolbar">
+                        <input id="gmGameSearch" class="gm-input" type="search" autocomplete="off"
+                               data-input="game-search" data-i18n-placeholder="gm_search_games" placeholder="搜索游戏标题…">
+                        <span id="gmGameTotal" class="gm-muted"></span>
+                    </div>
+                    <div id="gmGameGrid" class="gm-game-grid"></div>
+                    <div id="gmLibraryState" class="gm-inline-state gm-hidden"></div>
+                    <div id="gmPager" class="gm-pager gm-hidden">
+                        <button type="button" class="gm-btn gm-btn-sm" data-action="game-page" data-page="prev" data-i18n="bs_prev_page">上一页</button>
+                        <span id="gmPageInfo" class="gm-muted"></span>
+                        <button type="button" class="gm-btn gm-btn-sm" data-action="game-page" data-page="next" data-i18n="bs_next_page">下一页</button>
+                    </div>
+                </div>
+                <aside id="gmGameDetail" class="gm-detail"></aside>
+            </div>
+        </section>
+
+        <!-- 系统设置 -->
+        <section id="gmViewSystems" class="gm-view gm-view-systems gm-hidden">
+            <div class="gm-systems-layout">
+                <aside class="gm-systems-list-wrap">
+                    <input id="gmSystemSearch" class="gm-input" type="search" autocomplete="off"
+                           data-input="system-search" data-i18n-placeholder="gm_search_systems" placeholder="搜索系统…">
+                    <div id="gmSystemList" class="gm-system-list"></div>
+                </aside>
+                <div id="gmSystemDetail" class="gm-system-detail"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ============ 覆盖层编辑模态框 ============ -->
+    <div id="gmModal" class="gm-modal gm-hidden" role="dialog" aria-modal="true">
+        <div class="gm-modal-card">
+            <div class="gm-modal-head">
+                <div>
+                    <div id="gmModalTitle" class="gm-modal-title"></div>
+                    <div id="gmModalSub" class="gm-modal-sub"></div>
+                </div>
+                <button type="button" class="gm-icon-btn" data-action="modal-close" title="关闭">✕</button>
+            </div>
+            <div id="gmModalBody" class="gm-modal-body"></div>
+            <div id="gmModalFoot" class="gm-modal-foot gm-hidden"></div>
+        </div>
+    </div>
+
+    <!-- 隐藏文件选择器（BIOS 导入） -->
+    <input id="gmBiosFile" type="file" class="gm-hidden">
+
+    <!-- ============ Toast ============ -->
+    <div id="gmToast" class="gm-toast gm-hidden"></div>
+</div>
+
+<script src="/js/i18n.js"></script>
+<script src="/js/sound-engine.js"></script>
+<script src="/js/theme.js"></script>
+<script src="/js/gamemode.js"></script>
+<script src="/js/gamemode-scope.js"></script>
+<script src="/js/gamemode-library.js"></script>
+</body>
+</html>

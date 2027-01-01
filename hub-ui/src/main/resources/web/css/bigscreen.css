@@ -1,0 +1,1455 @@
+/*
+ * bigscreen.css — 大屏模式 v2 基础样式
+ *
+ * 约定：
+ *   - 基准画布为 1920×1080（由主题 layout.baseWidth/baseHeight 决定），
+ *     #bsStage 由 JS 整体等比缩放（transform: translate() scale()），
+ *     所以这里的所有尺寸都是基准像素，不随窗口变化。
+ *   - 布局参数走 --th-* 变量（由 theme.js 写入）：
+ *       --th-topbar-h / --th-platform-cols / --th-platform-gap
+ *       --th-game-cols / --th-game-gap / --th-cover-aspect
+ *       --th-detail-w / --th-desc-lines
+ *   - 视觉变量（颜色/字体/圆角/阴影/动效）全部走主题 style 注入的 CSS 变量；
+ *     本文件只提供默认值兜底，不引入外部资源。
+ *   - body 上的显隐开关：bs-hide-topbar / bs-hide-detail / bs-hide-detail-title /
+ *     bs-hide-orig / bs-hide-desc / bs-hide-meta / bs-hide-card-title /
+ *     bs-hide-card-year / bs-hide-pager / bs-hide-settings
+ *   - 主题 theme.css 可基于以下暴露的 class 与 CSS 变量做二次定制。
+ */
+
+:root {
+    /* -- 兜底主题变量（与 themes/default/theme.json 保持一致） -- */
+    --bg-base: #0d0f16;
+    --bg-surface: #151821;
+    --bg-elevated: #1c2030;
+    --bg-overlay: #252a3a;
+    --bg-glass: rgba(13, 15, 22, 0.84);
+    --border-default: rgba(255, 255, 255, 0.07);
+    --border-hover: rgba(255, 255, 255, 0.16);
+    --border-accent: rgba(139, 92, 246, 0.45);
+    --text-primary: #f0f0f5;
+    --text-secondary: #a2a7bd;
+    --text-tertiary: #666b82;
+    --accent-primary: #8b5cf6;
+    --accent-primary-hover: #a78bfa;
+    --accent-primary-glow: rgba(139, 92, 246, 0.28);
+    --accent-primary-subtle: rgba(139, 92, 246, 0.12);
+    --accent-secondary: #06b6d4;
+    --accent-success: #10b981;
+    --accent-success-subtle: rgba(16, 185, 129, 0.12);
+    --accent-warning: #f59e0b;
+    --accent-warning-subtle: rgba(245, 158, 11, 0.12);
+    --accent-danger: #ef4444;
+    --accent-danger-subtle: rgba(239, 68, 68, 0.12);
+    --accent-info: #3b82f6;
+    --gradient-hero: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 50%, #8b5cf6 100%);
+    --font-sans: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+    --font-display: 'Orbitron', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    --font-size-body: 16px;
+    --font-size-card-title: 17px;
+    --font-size-detail-title: 34px;
+    --font-size-meta: 15px;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 20px;
+    --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --shadow-focus: 0 0 0 4px var(--accent-primary-glow), 0 18px 44px rgba(0, 0, 0, 0.5);
+    --shade-strength: 0.78;
+
+    /* -- 布局变量兜底（theme.js 会覆盖） -- */
+    --th-topbar-h: 84px;
+    --th-platform-cols: 6;
+    --th-platform-gap: 24px;
+    --th-game-cols: 6;
+    --th-game-gap: 20px;
+    --th-cover-aspect: 3 / 4;
+    --th-detail-w: 500px;
+    --th-desc-lines: 6;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+body.bs-page {
+    background: var(--bg-base);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-body);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+}
+
+.hidden { display: none !important; }
+
+/* ============================== 根舞台（等比缩放） ============================== */
+
+.bs-stage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1920px;
+    height: 1080px;
+    transform-origin: 0 0;
+    background: var(--bg-base);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ============================== 顶栏 ============================== */
+
+.bs-topbar {
+    flex: 0 0 auto;
+    height: var(--th-topbar-h);
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 0 40px;
+    background: var(--bg-glass);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border-default);
+    position: relative;
+    z-index: 20;
+}
+
+body.bs-hide-topbar .bs-topbar { display: none; }
+
+.bs-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 260px;
+}
+
+.bs-logo {
+    font-size: 32px;
+    line-height: 1;
+    filter: drop-shadow(0 0 10px var(--accent-primary-glow));
+}
+
+.bs-brand {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--text-primary);
+    white-space: nowrap;
+}
+
+.bs-topbar-nav {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.bs-nav-btn {
+    appearance: none;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 18px;
+    font-weight: 600;
+    padding: 10px 22px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all var(--transition);
+    white-space: nowrap;
+}
+
+.bs-nav-btn:hover {
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+}
+
+.bs-nav-btn.bs-nav-active {
+    color: var(--text-primary);
+    background: var(--accent-primary-subtle);
+    border-color: var(--border-accent);
+}
+
+body.bs-hide-settings .bs-nav-btn[data-nav="settings"] { display: none; }
+
+.bs-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 260px;
+    justify-content: flex-end;
+}
+
+.bs-fk-status,
+.bs-gamepad-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    white-space: nowrap;
+}
+
+.bs-fk-dot,
+.bs-gp-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--text-tertiary);
+    flex: 0 0 auto;
+}
+
+.bs-fk-status.bs-fk-on .bs-fk-dot {
+    background: var(--accent-success);
+    box-shadow: 0 0 8px var(--accent-success);
+}
+
+.bs-fk-status.bs-fk-off .bs-fk-dot { background: var(--accent-danger); }
+
+.bs-gamepad-status.bs-gp-on {
+    color: var(--accent-success);
+}
+
+.bs-gamepad-status.bs-gp-on .bs-gp-dot {
+    background: var(--accent-success);
+    box-shadow: 0 0 8px var(--accent-success);
+}
+
+/* ============================== 通用焦点态 ============================== */
+
+.bs-focused {
+    outline: 3px solid var(--accent-primary);
+    outline-offset: 2px;
+    box-shadow: var(--shadow-focus);
+    z-index: 2;
+}
+
+/* ============================== 内容区与视图 ============================== */
+
+.bs-content {
+    flex: 1 1 auto;
+    position: relative;
+    min-height: 0;
+}
+
+.bs-view {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 36px 48px 30px;
+    gap: 22px;
+}
+
+.bs-view-head {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.bs-view-head-row {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.bs-view-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--text-primary);
+}
+
+.bs-view-hint {
+    color: var(--text-secondary);
+    font-size: 18px;
+}
+
+.bs-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.bs-loading,
+.bs-error {
+    padding: 24px;
+    color: var(--text-secondary);
+    font-size: 18px;
+    text-align: center;
+}
+
+.bs-error { color: var(--accent-danger); }
+
+/* ============================== 平台视图 ============================== */
+
+.bs-platform-rail {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(var(--th-platform-cols), minmax(0, 1fr));
+    gap: var(--th-platform-gap);
+    align-content: start;
+    padding: 8px 6px 28px 4px;
+}
+
+.bs-platform-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 28px 16px;
+    min-height: 220px;
+    background: linear-gradient(160deg, var(--bg-elevated), var(--bg-surface));
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    transition: transform var(--transition), border-color var(--transition), background var(--transition), box-shadow var(--transition);
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+}
+
+.bs-platform-card:hover { border-color: var(--border-hover); }
+
+.bs-platform-card.bs-focused {
+    transform: translateY(-6px) scale(1.03);
+    border-color: var(--accent-primary);
+    background: linear-gradient(160deg, var(--bg-overlay), var(--bg-elevated));
+}
+
+.bs-platform-card.bs-platform-selected { border-color: var(--border-accent); }
+
+.bs-platform-icon {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    border-radius: var(--radius-md);
+    pointer-events: none;
+}
+
+.bs-platform-emoji {
+    font-size: 72px;
+    line-height: 1;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+    pointer-events: none;
+}
+
+.bs-platform-name {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+.bs-platform-count {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.bs-empty-hint {
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    text-align: center;
+    padding: 48px;
+    max-width: 820px;
+}
+
+.bs-empty-text {
+    font-size: 22px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.bs-empty-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+}
+
+/* ============================== 游戏视图（网格 + 详情） ============================== */
+
+.bs-view-games {
+    flex-direction: row;
+    padding: 0;
+    gap: 0;
+}
+
+.bs-games-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 32px 40px 24px 48px;
+    gap: 18px;
+}
+
+.bs-games-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+}
+
+.bs-games-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.bs-games-titles .bs-view-title {
+    font-size: 32px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bs-games-state {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    color: var(--text-secondary);
+    font-size: 19px;
+    text-align: center;
+}
+
+.bs-game-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(var(--th-game-cols), minmax(0, 1fr));
+    gap: var(--th-game-gap);
+    align-content: start;
+    padding: 8px 6px 28px 4px;
+}
+
+.bs-game-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    cursor: pointer;
+    transition: transform var(--transition);
+    position: relative;
+    min-width: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+    text-align: left;
+    color: inherit;
+    font: inherit;
+}
+
+.bs-game-card.bs-focused { transform: translateY(-6px) scale(1.045); }
+
+.bs-cover {
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--th-cover-aspect);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: linear-gradient(160deg, var(--bg-elevated), var(--bg-surface));
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-card);
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.bs-game-card.bs-focused .bs-cover {
+    border-color: var(--accent-primary);
+    box-shadow: var(--shadow-focus);
+}
+
+.bs-cover-img {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+}
+
+.bs-cover-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 54px;
+    color: var(--text-tertiary);
+    background: radial-gradient(circle at 30% 20%, var(--bg-overlay), var(--bg-surface));
+    pointer-events: none;
+}
+
+.bs-game-title {
+    font-size: var(--font-size-card-title);
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.bs-hide-card-title .bs-game-title { display: none; }
+
+.bs-game-year {
+    font-size: 14px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.bs-hide-card-year .bs-game-year { display: none; }
+
+.bs-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.bs-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 2;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--accent-danger);
+    color: #fff;
+    line-height: 1.4;
+}
+
+.bs-badge-soft {
+    background: var(--bg-overlay);
+    color: var(--text-primary);
+    border: 1px solid var(--border-accent);
+}
+
+.bs-pager {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 4px 0 2px;
+}
+
+body.bs-hide-pager .bs-pager { display: none; }
+
+.bs-pager-info {
+    color: var(--text-secondary);
+    font-size: 15px;
+    min-width: 150px;
+    text-align: center;
+}
+
+/* ---- 详情面板 ---- */
+
+.bs-detail {
+    flex: 0 0 var(--th-detail-w);
+    width: var(--th-detail-w);
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border-default);
+    overflow: hidden;
+}
+
+body.bs-hide-detail .bs-detail { display: none; }
+
+.bs-detail-media-wrap {
+    position: relative;
+    flex: 0 0 auto;
+    width: 100%;
+    height: 400px;
+    background: #000;
+    overflow: hidden;
+}
+
+.bs-detail-media {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.bs-detail-media.is-contain { object-fit: contain; }
+
+.bs-detail-noimg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 84px;
+    color: var(--text-tertiary);
+    background: linear-gradient(160deg, var(--bg-elevated), var(--bg-surface));
+}
+
+.bs-detail-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 24px 30px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.bs-detail-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-detail-title);
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--text-primary);
+    word-break: break-word;
+}
+
+body.bs-hide-detail-title .bs-detail-name { display: none; }
+
+.bs-detail-orig {
+    color: var(--text-secondary);
+    font-size: 16px;
+    font-style: italic;
+}
+
+body.bs-hide-orig .bs-detail-orig { display: none; }
+
+.bs-detail-desc {
+    color: var(--text-secondary);
+    font-size: 16px;
+    line-height: 1.65;
+    white-space: pre-line;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--th-desc-lines);
+    overflow: hidden;
+}
+
+body.bs-hide-desc .bs-detail-desc { display: none; }
+
+.bs-detail-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    border-top: 1px solid var(--border-default);
+    padding-top: 14px;
+}
+
+body.bs-hide-meta .bs-detail-meta { display: none; }
+
+.bs-detail-row {
+    display: flex;
+    gap: 12px;
+    font-size: var(--font-size-meta);
+    line-height: 1.45;
+}
+
+.bs-detail-key {
+    flex: 0 0 90px;
+    color: var(--text-tertiary);
+}
+
+.bs-detail-val {
+    flex: 1 1 auto;
+    color: var(--text-primary);
+    word-break: break-word;
+}
+
+.bs-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 10px;
+}
+
+/* ============================== 列表视图（Steam / 本地） ============================== */
+
+.bs-view-list .bs-game-grid {
+    padding-top: 4px;
+}
+
+.bs-steam-grid {
+    --th-cover-aspect: 2 / 3;
+}
+
+/* ============================== 设置视图 ============================== */
+
+.bs-settings-tabs {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.bs-tab {
+    appearance: none;
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-default);
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+    white-space: nowrap;
+}
+
+.bs-tab:hover { color: var(--text-primary); border-color: var(--border-hover); }
+
+.bs-tab.bs-tab-active {
+    background: var(--accent-primary-subtle);
+    color: var(--text-primary);
+    border-color: var(--border-accent);
+}
+
+.bs-settings-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    padding: 26px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.bs-set-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.bs-set-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.bs-set-hint {
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.bs-set-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 14px 16px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+}
+
+.bs-setting-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.bs-setting-label { font-weight: 600; }
+
+.bs-setting-value { color: var(--text-secondary); }
+
+.bs-setting-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* ---- 主题卡片 ---- */
+
+.bs-theme-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 18px;
+}
+
+.bs-theme-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    cursor: pointer;
+    transition: all var(--transition);
+    text-align: left;
+    color: inherit;
+    font: inherit;
+    appearance: none;
+    position: relative;
+}
+
+.bs-theme-card:hover { border-color: var(--border-hover); }
+
+.bs-theme-card.bs-theme-current {
+    border-color: var(--accent-primary);
+    background: var(--accent-primary-subtle);
+}
+
+.bs-theme-card.bs-theme-error {
+    opacity: 0.65;
+    cursor: default;
+}
+
+.bs-theme-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.bs-theme-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-tertiary);
+}
+
+.bs-theme-desc {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.55;
+}
+
+.bs-tag {
+    display: inline-block;
+    font-size: 12px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--bg-overlay);
+    color: var(--text-secondary);
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.bs-tag-accent {
+    background: var(--accent-primary-subtle);
+    color: var(--text-primary);
+    border: 1px solid var(--border-accent);
+}
+
+.bs-tag-success {
+    background: var(--accent-success-subtle);
+    color: var(--accent-success);
+}
+
+.bs-tag-danger {
+    background: var(--accent-danger-subtle);
+    color: var(--accent-danger);
+}
+
+/* ---- 平台行 ---- */
+
+.bs-platform-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.bs-platform-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+}
+
+.bs-platform-row-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bs-platform-row-state {
+    font-size: 13px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.bs-platform-row-state.ok { color: var(--accent-success); }
+.bs-platform-row-state.warn { color: var(--accent-warning); }
+.bs-platform-row-state.danger { color: var(--accent-danger); }
+
+.bs-platform-row-icon {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bs-platform-row-icon .bs-platform-icon {
+    width: 40px;
+    height: 40px;
+}
+
+.bs-platform-row-icon .bs-platform-emoji {
+    font-size: 28px;
+    filter: none;
+}
+
+/* ---- 继承编辑器 ---- */
+
+.bs-inherit-scope {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.bs-inherit-targets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.bs-inherit-search {
+    max-width: 320px;
+}
+
+.bs-inherit-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+}
+
+.bs-inherit-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-default);
+}
+
+.bs-inherit-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+.bs-inherit-row-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.bs-inherit-row-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.bs-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.bs-source-tag {
+    font-size: 12px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--accent-primary-subtle);
+    color: var(--text-primary);
+    border: 1px solid var(--border-accent);
+    white-space: nowrap;
+}
+
+.bs-effective {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.bs-bios-item-avail { color: var(--accent-success); font-size: 12px; }
+.bs-bios-item-server { color: var(--accent-primary); font-size: 12px; }
+.bs-bios-item-missing { color: var(--accent-warning); font-size: 12px; }
+
+.bs-bios-file {
+    margin-right: 10px;
+    white-space: nowrap;
+}
+
+.bs-chip.bs-chip-static {
+    cursor: default;
+    pointer-events: none;
+}
+
+.bs-game-chips {
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 4px;
+    align-content: flex-start;
+}
+
+.bs-inherit-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding-top: 4px;
+}
+
+.bs-inherit-actions {
+    display: flex;
+    gap: 12px;
+    margin-left: auto;
+}
+
+.bs-inherit-subhint {
+    font-size: 13px;
+    color: var(--text-tertiary);
+}
+
+/* ---- 关于 ---- */
+
+.bs-about-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+}
+
+.bs-about-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+}
+
+.bs-about-key {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.bs-about-val {
+    font-size: 16px;
+    color: var(--text-primary);
+    word-break: break-all;
+    line-height: 1.45;
+}
+
+/* ============================== 按钮 / 表单 / 芯片 ============================== */
+
+.bs-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+    white-space: nowrap;
+}
+
+.bs-btn:hover {
+    border-color: var(--border-hover);
+    background: var(--bg-overlay);
+}
+
+.bs-btn-primary {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: #ffffff;
+}
+
+.bs-btn-primary:hover {
+    background: var(--accent-primary-hover);
+    border-color: var(--accent-primary-hover);
+}
+
+.bs-btn-danger {
+    background: var(--accent-danger-subtle);
+    border-color: var(--accent-danger);
+    color: var(--accent-danger);
+}
+
+.bs-btn-ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--text-secondary);
+}
+
+.bs-btn-ghost:hover {
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+}
+
+.bs-btn-small {
+    padding: 6px 12px;
+    font-size: 14px;
+    border-radius: var(--radius-sm);
+}
+
+.bs-chip {
+    appearance: none;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: 999px;
+    padding: 8px 16px;
+    transition: all var(--transition);
+    white-space: nowrap;
+}
+
+.bs-chip:hover { color: var(--text-primary); border-color: var(--border-hover); }
+
+.bs-chip.bs-chip-active {
+    color: var(--text-primary);
+    background: var(--accent-primary-subtle);
+    border-color: var(--border-accent);
+}
+
+.bs-chip[disabled] { opacity: 0.45; cursor: default; }
+
+.bs-chip.bs-chip-danger.bs-chip-active {
+    background: var(--accent-danger-subtle);
+    border-color: var(--accent-danger);
+    color: var(--accent-danger);
+}
+
+.bs-input,
+.bs-textarea {
+    width: 100%;
+    background: var(--bg-base);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    outline: none;
+    transition: border-color var(--transition);
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.bs-input:focus,
+.bs-textarea:focus {
+    border-color: var(--accent-primary);
+}
+
+.bs-textarea {
+    min-height: 84px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.bs-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.bs-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.bs-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 6px;
+}
+
+/* ============================== 覆盖层 ============================== */
+
+.bs-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.62);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px;
+    backdrop-filter: blur(4px);
+}
+
+.bs-overlay-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    max-width: 900px;
+    max-height: 92%;
+    min-height: 0;
+    padding: 30px 34px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+
+.bs-overlay-title {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.bs-overlay-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+}
+
+.bs-config-card {
+    max-width: 1120px;
+    height: 86%;
+}
+
+.bs-config-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.bs-config-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding-right: 6px;
+}
+
+.bs-confirm-card {
+    max-width: 560px;
+    text-align: center;
+}
+
+.bs-local-editor-card {
+    max-width: 780px;
+}
+
+.bs-launch-card {
+    max-width: 600px;
+    align-items: center;
+    text-align: center;
+}
+
+/* ---- 启动覆盖层 ---- */
+
+.bs-launch-spinner {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 4px solid var(--bg-overlay);
+    border-top-color: var(--accent-primary);
+    animation: bs-spin 0.9s linear infinite;
+}
+
+.bs-launch-spinner.hidden { display: none; }
+
+@keyframes bs-spin {
+    to { transform: rotate(360deg); }
+}
+
+.bs-launch-title {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text-primary);
+    word-break: break-word;
+}
+
+.bs-launch-progress {
+    min-height: 22px;
+    color: var(--text-secondary);
+    font-size: 16px;
+    line-height: 1.5;
+    word-break: break-word;
+}
+
+/* ============================== Toast ============================== */
+
+.bs-toast {
+    position: absolute;
+    left: 50%;
+    bottom: 44px;
+    transform: translateX(-50%);
+    z-index: 200;
+    max-width: 72%;
+    padding: 14px 26px;
+    background: var(--bg-overlay);
+    border: 1px solid var(--border-default);
+    border-radius: 999px;
+    color: var(--text-primary);
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+}
+
+.bs-toast.bs-toast-success { border-color: var(--accent-success); }
+.bs-toast.bs-toast-warning { border-color: var(--accent-warning); }
+.bs-toast.bs-toast-error { border-color: var(--accent-danger); }
+
+/* ============================== Splash ============================== */
+
+.bs-splash {
+    position: absolute;
+    inset: 0;
+    z-index: 150;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 28%, var(--bg-elevated), var(--bg-base) 72%);
+}
+
+.bs-splash-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    text-align: center;
+    padding: 40px;
+}
+
+.bs-splash-logo {
+    font-size: 120px;
+    line-height: 1;
+    filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.5));
+}
+
+.bs-splash-brand {
+    font-family: var(--font-display);
+    font-size: 72px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    background: var(--gradient-hero);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.bs-splash-tagline {
+    font-size: 24px;
+    color: var(--text-secondary);
+    letter-spacing: 4px;
+}
+
+.bs-splash-start {
+    margin-top: 24px;
+    padding: 16px 52px;
+    font-size: 22px;
+    border-radius: 999px;
+}
+
+.bs-splash-hint {
+    font-size: 15px;
+    color: var(--text-tertiary);
+}
+
+/* ============================== 提示条 ============================== */
+
+.bs-tip-bar {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 60;
+    padding: 8px 20px;
+    background: var(--bg-overlay);
+    border: 1px solid var(--border-default);
+    border-radius: 999px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+/* ============================== 减少动效 ============================== */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+    }
+}

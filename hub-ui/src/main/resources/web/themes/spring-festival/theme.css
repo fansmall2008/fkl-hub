@@ -1,0 +1,192 @@
+/*
+ * spring-festival/theme.css — 春节主题（中国农历新年 · Chinese New Year）
+ * 作用域：body[data-theme="spring-festival"]
+ * 覆盖两个界面：
+ *   1. 大屏幕模式 (body.bs-page)  —— .bs-stage / .bs-splash 装饰
+ *   2. 本地游戏模式 (body.gm-page) —— .gm-app 装饰与金红点缀
+ * 图片路径相对于 /api/themes/spring-festival/theme.css
+ */
+
+/* ============================================
+   一、大屏幕模式（body.bs-page）
+   ============================================ */
+
+/* 鞭炮串：右上角从顶栏下沿垂挂（随 1920×1080 舞台等比缩放） */
+body[data-theme="spring-festival"] .bs-stage::before {
+    content: "";
+    position: absolute;
+    top: var(--th-topbar-h, 84px);
+    right: 10px;
+    width: 96px;
+    height: 256px;
+    z-index: 30;
+    pointer-events: none;
+    background: url(img/firecracker.svg) center top / contain no-repeat;
+    transform-origin: 50% 0;
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+    animation: sfHubSway 4.5s ease-in-out infinite;
+}
+
+/* 饺子盘：左下角 */
+body[data-theme="spring-festival"] .bs-stage::after {
+    content: "";
+    position: absolute;
+    left: 16px;
+    bottom: 8px;
+    width: 220px;
+    height: 161px;
+    z-index: 30;
+    pointer-events: none;
+    background: url(img/dumpling.svg) center / contain no-repeat;
+    opacity: 0.92;
+    filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.42));
+    animation: sfHubFloat 5.5s ease-in-out infinite;
+}
+
+/* 顶栏金线 */
+body[data-theme="spring-festival"] .bs-topbar {
+    border-bottom-color: rgba(246, 196, 83, 0.32);
+}
+
+/* 开场画面：两侧鞭炮串 + 灯笼 + 底部饺子盘 */
+body[data-theme="spring-festival"] .bs-splash::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        url(img/firecracker.svg) left 150px top 0 / 130px 347px no-repeat,
+        url(img/firecracker.svg) right 150px top 0 / 130px 347px no-repeat,
+        url(img/dumpling.svg) center bottom 42px / 300px 219px no-repeat;
+    filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.45));
+}
+body[data-theme="spring-festival"] .bs-splash::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        url(img/lantern.svg) left 210px top 0 / 140px 240px no-repeat,
+        url(img/lantern.svg) right 210px top 0 / 140px 240px no-repeat;
+    filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.45));
+    animation: sfHubLantern 5s ease-in-out infinite;
+}
+body[data-theme="spring-festival"] .bs-splash-inner {
+    position: relative;
+    z-index: 1;
+}
+body[data-theme="spring-festival"] .bs-splash-brand {
+    background: var(--gradient-hero);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* 大屏卡片聚焦：金红描边（沿用主题变量，额外加一层暖光） */
+body[data-theme="spring-festival"] .bs-focused {
+    outline-color: var(--accent-primary);
+    box-shadow: var(--shadow-focus), 0 0 24px rgba(226, 69, 47, 0.35);
+}
+
+/* ============================================
+   二、本地游戏模式（body.gm-page）
+   ============================================ */
+
+/* 鞭炮串：右上角从顶栏下沿垂挂 */
+body[data-theme="spring-festival"] .gm-app::before {
+    content: "";
+    position: absolute;
+    top: 58px;
+    right: 16px;
+    width: 76px;
+    height: 203px;
+    z-index: 1;
+    pointer-events: none;
+    background: url(img/firecracker.svg) center top / contain no-repeat;
+    transform-origin: 50% 0;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.42));
+    animation: sfHubSway 4.5s ease-in-out infinite;
+}
+
+/* 饺子盘：左下角 */
+body[data-theme="spring-festival"] .gm-app::after {
+    content: "";
+    position: absolute;
+    left: 16px;
+    bottom: 8px;
+    width: 196px;
+    height: 143px;
+    z-index: 1;
+    pointer-events: none;
+    background: url(img/dumpling.svg) center / contain no-repeat;
+    opacity: 0.88;
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.4));
+    animation: sfHubFloat 5.5s ease-in-out infinite;
+}
+
+/* 顶栏金线 */
+body[data-theme="spring-festival"] .gm-topbar {
+    border-bottom-color: rgba(246, 196, 83, 0.32);
+    box-shadow: inset 0 -2px 0 -1px rgba(246, 196, 83, 0.16);
+}
+
+/* 品牌图标金红质感 */
+body[data-theme="spring-festival"] .gm-logo {
+    background: var(--gradient-hero);
+    border-color: rgba(246, 196, 83, 0.55);
+    color: #fff8e7;
+    text-shadow: 0 1px 2px rgba(120, 20, 10, 0.6);
+    box-shadow: 0 0 16px rgba(246, 196, 83, 0.4);
+}
+
+/* Tab 栏暖金底色 */
+body[data-theme="spring-festival"] .gm-tabs {
+    background: rgba(246, 196, 83, 0.05);
+    border-color: rgba(246, 196, 83, 0.18);
+}
+
+/* 运行状态条：替换默认紫青渐变 */
+body[data-theme="spring-festival"] .gm-launch-bar {
+    background: linear-gradient(90deg, rgba(226, 69, 47, 0.2), rgba(246, 196, 83, 0.1));
+    border-bottom-color: rgba(246, 196, 83, 0.45);
+}
+body[data-theme="spring-festival"] .gm-launch-bar.gm-launch-error {
+    background: linear-gradient(90deg, rgba(239, 68, 68, 0.2), transparent);
+}
+
+/* 选中高亮暖金 */
+body[data-theme="spring-festival"] ::selection {
+    background: rgba(246, 196, 83, 0.38);
+    color: inherit;
+}
+
+/* ============================================
+   三、动效与偏好
+   ============================================ */
+
+@keyframes sfHubSway {
+    0%, 100% { transform: rotate(-2.5deg); }
+    50%      { transform: rotate(2.5deg); }
+}
+
+@keyframes sfHubFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-5px); }
+}
+
+@keyframes sfHubLantern {
+    0%, 100% { transform: translateY(0) rotate(-1.2deg); }
+    50%      { transform: translateY(2px) rotate(1.2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body[data-theme="spring-festival"] .bs-stage::before,
+    body[data-theme="spring-festival"] .bs-stage::after,
+    body[data-theme="spring-festival"] .bs-splash::after,
+    body[data-theme="spring-festival"] .gm-app::before,
+    body[data-theme="spring-festival"] .gm-app::after {
+        animation: none;
+    }
+}

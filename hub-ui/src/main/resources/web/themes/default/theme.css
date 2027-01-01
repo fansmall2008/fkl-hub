@@ -1,0 +1,50 @@
+/*
+ * default/theme.css — 默认主题的少量补充样式。
+ *
+ * 主题 CSS 只基于暴露的 class 与 CSS 变量工作，不包含任何 JavaScript。
+ * 所有颜色/圆角/过渡都走变量，方便通过 theme.json 的 style 覆盖。
+ */
+
+/* 细滚动条，避免在深色界面上出现亮色系统滚动条 */
+.bs-view .bs-scroll::-webkit-scrollbar,
+.bs-settings-body::-webkit-scrollbar,
+.bs-config-body::-webkit-scrollbar {
+    width: 8px;
+}
+
+.bs-view .bs-scroll::-webkit-scrollbar-track,
+.bs-settings-body::-webkit-scrollbar-track,
+.bs-config-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.bs-view .bs-scroll::-webkit-scrollbar-thumb,
+.bs-settings-body::-webkit-scrollbar-thumb,
+.bs-config-body::-webkit-scrollbar-thumb {
+    background: var(--bg-overlay);
+    border-radius: 4px;
+}
+
+.bs-view .bs-scroll::-webkit-scrollbar-thumb:hover,
+.bs-settings-body::-webkit-scrollbar-thumb:hover,
+.bs-config-body::-webkit-scrollbar-thumb:hover {
+    background: var(--border-hover);
+}
+
+/* 品牌标题的渐变文字 */
+.bs-brand {
+    background: var(--gradient-hero);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: bs-brand-shimmer 6s linear infinite;
+}
+
+@keyframes bs-brand-shimmer {
+    to { background-position: 200% center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bs-brand { animation: none; }
+}

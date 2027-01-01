@@ -1,0 +1,50 @@
+{
+  "id": "arcade",
+  "extends": "default",
+  "name": "Retro Arcade 街机",
+  "author": "Frontend-Killer",
+  "version": "1.0.0",
+  "description": "示例主题：暖色琥珀强调 + CRT 扫描线，四列平台栏与五列封面墙，演示 extend 继承与布局/样式覆盖。",
+  "layout": {
+    "platforms": { "columns": 4, "gap": 28 },
+    "games": {
+      "columns": 5,
+      "gap": 26,
+      "coverAspect": "4 / 5"
+    },
+    "detail": {
+      "width": 540,
+      "descLines": 8
+    }
+  },
+  "style": {
+    "--bg-base": "#120d08",
+    "--bg-surface": "#1b140c",
+    "--bg-elevated": "#261b10",
+    "--bg-overlay": "#342516",
+    "--bg-glass": "rgba(18, 13, 8, 0.86)",
+    "--border-default": "rgba(255, 196, 107, 0.08)",
+    "--border-hover": "rgba(255, 196, 107, 0.22)",
+    "--border-accent": "rgba(245, 158, 11, 0.5)",
+    "--text-primary": "#fbf1df",
+    "--text-secondary": "#c4ab88",
+    "--text-tertiary": "#7d6a50",
+    "--accent-primary": "#f59e0b",
+    "--accent-primary-hover": "#fbbf24",
+    "--accent-primary-glow": "rgba(245, 158, 11, 0.3)",
+    "--accent-primary-subtle": "rgba(245, 158, 11, 0.12)",
+    "--accent-secondary": "#ef4444",
+    "--gradient-hero": "linear-gradient(135deg, #f59e0b 0%, #ef4444 50%, #f59e0b 100%)",
+    "--font-display": "'Consolas', 'Courier New', 'Segoe UI', monospace",
+    "--radius-sm": "4px",
+    "--radius-md": "6px",
+    "--radius-lg": "8px",
+    "--radius-xl": "10px",
+    "--shadow-focus": "0 0 0 4px var(--accent-primary-glow), 0 0 28px rgba(245, 158, 11, 0.35)",
+    "--shade-strength": "0.82"
+  },
+  "sounds": {
+    "enabled": true,
+    "volume": 0.65
+  }
+}

@@ -1,0 +1,1144 @@
+{
+  "schemaVersion": 1,
+  "source": "derived from Frontend-Killer src/main/resources/data/webplayer-systems.json",
+  "systems": [
+    {
+      "key": "3do",
+      "name": "3DO",
+      "defaultCore": "opera",
+      "cores": [
+        "opera"
+      ],
+      "fkSystemIds": [
+        29
+      ],
+      "bios": [
+        {
+          "file": "panafz1.bin",
+          "desc": "Panasonic FZ-1",
+          "requirement": "unspecified",
+          "md5": "f47264dd47fe30f73ab3c010015c155b"
+        },
+        {
+          "file": "panafz10.bin",
+          "desc": "Panasonic FZ-10",
+          "requirement": "unspecified",
+          "md5": "51f2f43ae2f3508a14d9f56597e2d3ce"
+        },
+        {
+          "file": "panafz10-norsa.bin",
+          "desc": "Panasonic FZ-10 [RSA Patch]",
+          "requirement": "unspecified",
+          "md5": "1477bda80dc33731a65468c1f5bcbee9"
+        },
+        {
+          "file": "panafz10e-anvil.bin",
+          "desc": "Panasonic FZ-10-E [Anvil]",
+          "requirement": "unspecified",
+          "md5": "a48e6746bd7edec0f40cff078f0bb19f"
+        },
+        {
+          "file": "panafz10e-anvil-norsa.bin",
+          "desc": "Panasonic FZ-10-E [Anvil RSA Patch]",
+          "requirement": "unspecified",
+          "md5": "cf11bbb5a16d7af9875cca9de9a15e09"
+        },
+        {
+          "file": "panafz1j.bin",
+          "desc": "Panasonic FZ-1J",
+          "requirement": "unspecified",
+          "md5": "a496cfdded3da562759be3561317b605"
+        },
+        {
+          "file": "panafz1j-norsa.bin",
+          "desc": "Panasonic FZ-1J [RSA Patch]",
+          "requirement": "unspecified",
+          "md5": "f6c71de7470d16abe4f71b1444883dc8"
+        },
+        {
+          "file": "goldstar.bin",
+          "desc": "Goldstar GDO-101M",
+          "requirement": "unspecified",
+          "md5": "8639fd5e549bd6238cfee79e3e749114"
+        },
+        {
+          "file": "sanyotry.bin",
+          "desc": "Sanyo IMP-21J TRY",
+          "requirement": "unspecified",
+          "md5": "35fa1a1ebaaeea286dc5cd15487c13ea"
+        },
+        {
+          "file": "3do_arcade_saot.bin",
+          "desc": "Shootout At Old Tucson",
+          "requirement": "unspecified",
+          "md5": "8970fc987ab89a7f64da9f8a8c4333ff"
+        }
+      ],
+      "biosGroups": [
+        {
+          "id": "main",
+          "type": "one",
+          "title": "启动 BIOS（主机型号）",
+          "required": true,
+          "defaultFile": "panafz1.bin",
+          "items": [
+            "panafz1.bin",
+            "panafz10.bin",
+            "panafz10-norsa.bin",
+            "panafz10e-anvil.bin",
+            "panafz10e-anvil-norsa.bin",
+            "panafz1j.bin",
+            "panafz1j-norsa.bin",
+            "goldstar.bin",
+            "sanyotry.bin",
+            "3do_arcade_saot.bin"
+          ],
+          "allowCustom": true,
+          "customExtensions": [
+            ".bin",
+            ".rom"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "arcade",
+      "name": "Arcade",
+      "defaultCore": "fbneo",
+      "cores": [
+        "fbneo",
+        "fbalpha2012_cps1",
+        "fbalpha2012_cps2",
+        "mame2003_plus",
+        "mame2003"
+      ],
+      "fkSystemIds": [
+        6,
+        7,
+        8,
+        47,
+        49,
+        53,
+        54,
+        55,
+        56,
+        68,
+        69,
+        75,
+        112,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162,
+        163,
+        164,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178,
+        179,
+        180,
+        181,
+        182,
+        183,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        209,
+        227,
+        230,
+        258,
+        269,
+        299
+      ],
+      "bios": []
+    },
+    {
+      "key": "atari2600",
+      "name": "Atari 2600",
+      "defaultCore": "stella2014",
+      "cores": [
+        "stella2014"
+      ],
+      "fkSystemIds": [
+        26
+      ],
+      "bios": []
+    },
+    {
+      "key": "atari5200",
+      "name": "Atari 5200",
+      "defaultCore": "a5200",
+      "cores": [
+        "a5200"
+      ],
+      "fkSystemIds": [
+        40
+      ],
+      "bios": []
+    },
+    {
+      "key": "atari7800",
+      "name": "Atari 7800",
+      "defaultCore": "prosystem",
+      "cores": [
+        "prosystem"
+      ],
+      "fkSystemIds": [
+        41
+      ],
+      "bios": [
+        {
+          "file": "7800 BIOS (U).rom",
+          "desc": "7800 BIOS - Optional",
+          "requirement": "optional",
+          "md5": "0763f1ffb006ddbe32e52d497ee848ae"
+        }
+      ]
+    },
+    {
+      "key": "jaguar",
+      "name": "Atari Jaguar",
+      "defaultCore": "virtualjaguar",
+      "cores": [
+        "virtualjaguar"
+      ],
+      "fkSystemIds": [
+        27
+      ],
+      "bios": []
+    },
+    {
+      "key": "lynx",
+      "name": "Atari Lynx",
+      "defaultCore": "handy",
+      "cores": [
+        "handy"
+      ],
+      "fkSystemIds": [
+        28
+      ],
+      "bios": [
+        {
+          "file": "lynxboot.img",
+          "desc": "Lynx Boot Image - Required",
+          "requirement": "required",
+          "md5": "fcd403db69f54290b51035d82f835e7b"
+        }
+      ]
+    },
+    {
+      "key": "coleco",
+      "name": "ColecoVision",
+      "defaultCore": "gearcoleco",
+      "cores": [
+        "gearcoleco"
+      ],
+      "fkSystemIds": [
+        48
+      ],
+      "bios": [
+        {
+          "file": "colecovision.rom",
+          "desc": "ColecoVision BIOS - Required",
+          "requirement": "required",
+          "md5": "2c66f5911e5b42b8ebe113403548eee7"
+        }
+      ]
+    },
+    {
+      "key": "c128",
+      "name": "Commodore 128",
+      "defaultCore": "vice_x128",
+      "cores": [
+        "vice_x128"
+      ],
+      "fkSystemIds": [],
+      "bios": [
+        {
+          "file": "JiffyDOS_C128.bin",
+          "desc": "JiffyDOS C128 Kernal",
+          "requirement": "unspecified",
+          "md5": "cbbd1bbcb5e4fd8046b6030ab71fc021"
+        },
+        {
+          "file": "JiffyDOS_C64.bin",
+          "desc": "JiffyDOS C64 Kernal",
+          "requirement": "unspecified",
+          "md5": "be09394f0576cf81fa8bacf634daf9a2"
+        },
+        {
+          "file": "JiffyDOS_1541-II.bin",
+          "desc": "JiffyDOS 1541 drive BIOS",
+          "requirement": "unspecified",
+          "md5": "1b1e985ea5325a1f46eb7fd9681707bf"
+        },
+        {
+          "file": "JiffyDOS_1571_repl310654.bin",
+          "desc": "JiffyDOS 1571 drive BIOS",
+          "requirement": "unspecified",
+          "md5": "41c6cc528e9515ffd0ed9b180f8467c0"
+        },
+        {
+          "file": "JiffyDOS_1581.bin",
+          "desc": "JiffyDOS 1581 drive BIOS",
+          "requirement": "unspecified",
+          "md5": "20b6885c6dc2d42c38754a365b043d71"
+        }
+      ]
+    },
+    {
+      "key": "c64",
+      "name": "Commodore 64",
+      "defaultCore": "vice_x64sc",
+      "cores": [
+        "vice_x64sc"
+      ],
+      "fkSystemIds": [
+        66
+      ],
+      "bios": [
+        {
+          "file": "JiffyDOS_C64.bin",
+          "desc": "JiffyDOS C64 Kernal",
+          "requirement": "unspecified",
+          "md5": "be09394f0576cf81fa8bacf634daf9a2"
+        },
+        {
+          "file": "JiffyDOS_1541-II.bin",
+          "desc": "JiffyDOS 1541 drive BIOS",
+          "requirement": "unspecified",
+          "md5": "1b1e985ea5325a1f46eb7fd9681707bf"
+        },
+        {
+          "file": "JiffyDOS_1571_repl310654.bin",
+          "desc": "JiffyDOS 1571 drive BIOS",
+          "requirement": "unspecified",
+          "md5": "41c6cc528e9515ffd0ed9b180f8467c0"
+        },
+        {
+          "file": "JiffyDOS_1581.bin",
+          "desc": "JiffyDOS 1581 drive BIOS",
+          "requirement": "unspecified",
+          "md5": "20b6885c6dc2d42c38754a365b043d71"
+        }
+      ]
+    },
+    {
+      "key": "amiga",
+      "name": "Commodore Amiga",
+      "defaultCore": "puae",
+      "cores": [
+        "puae"
+      ],
+      "fkSystemIds": [
+        64,
+        111,
+        129,
+        130,
+        134,
+        139
+      ],
+      "bios": [
+        {
+          "file": "kick33180.A500",
+          "desc": "Kickstart v1.2 rev 33.180",
+          "requirement": "unspecified",
+          "md5": "85ad74194e87c08904327de1a9443b7a",
+          "alias": "amiga-os-120.rom"
+        },
+        {
+          "file": "kick34005.A500",
+          "desc": "Kickstart v1.3 rev 34.005",
+          "requirement": "unspecified",
+          "md5": "82a21c1890cae844b3df741f2762d48d",
+          "alias": "amiga-os-130.rom"
+        },
+        {
+          "file": "kick37175.A500",
+          "desc": "Kickstart v2.04 rev 37.175",
+          "requirement": "unspecified",
+          "md5": "dc10d7bdd1b6f450773dfb558477c230",
+          "alias": "amiga-os-204.rom"
+        },
+        {
+          "file": "kick37350.A600",
+          "desc": "Kickstart v2.05 rev 37.350",
+          "requirement": "unspecified",
+          "md5": "465646c9b6729f77eea5314d1f057951",
+          "alias": "amiga-os-205-a600.rom"
+        },
+        {
+          "file": "kick40063.A600",
+          "desc": "Kickstart v3.1 rev 40.063",
+          "requirement": "unspecified",
+          "md5": "e40a5dfb3d017ba8779faba30cbd1c8e",
+          "alias": "amiga-os-310-a600.rom"
+        },
+        {
+          "file": "kick39106.A1200",
+          "desc": "Kickstart v3.0 rev 39.106",
+          "requirement": "unspecified",
+          "md5": "b7cc148386aa631136f510cd29e42fc3",
+          "alias": "amiga-os-300-a1200.rom"
+        },
+        {
+          "file": "kick40068.A1200",
+          "desc": "Kickstart v3.1 rev 40.068",
+          "requirement": "unspecified",
+          "md5": "646773759326fbac3b2311fd8c8793ee",
+          "alias": "amiga-os-310-a1200.rom"
+        },
+        {
+          "file": "kick39106.A4000",
+          "desc": "Kickstart v3.0 rev 39.106",
+          "requirement": "unspecified",
+          "md5": "9b8bdd5a3fd32c2a5a6f5b1aefc799a5",
+          "alias": "amiga-os-300-a4000.rom"
+        },
+        {
+          "file": "kick40068.A4000",
+          "desc": "Kickstart v3.1 rev 40.068",
+          "requirement": "unspecified",
+          "md5": "9bdedde6a4f33555b4a270c8ca53297d",
+          "alias": "amiga-os-310-a4000.rom"
+        },
+        {
+          "file": "kick34005.CDTV",
+          "desc": "CDTV extended ROM v1.00",
+          "requirement": "unspecified",
+          "md5": "89da1838a24460e4b93f4f0c5d92d48d",
+          "alias": "amiga-os-130-cdtv-ext.rom"
+        },
+        {
+          "file": "kick40060.CD32",
+          "desc": "CD32 Kickstart v3.1 rev 40.060",
+          "requirement": "unspecified",
+          "md5": "5f8924d013dd57a89cf349f4cdedc6b1",
+          "alias": "amiga-os-310-cd32.rom"
+        },
+        {
+          "file": "kick40060.CD32.ext",
+          "desc": "CD32 extended ROM rev 40.060",
+          "requirement": "unspecified",
+          "md5": "bb72565701b1b6faece07d68ea5da639",
+          "alias": "amiga-os-310-cd32-ext.rom"
+        },
+        {
+          "file": "kick40060.CD32",
+          "desc": "CD32 KS + extended v3.1 rev 40.060",
+          "requirement": "unspecified",
+          "md5": "f2f241bf094168cfb9e7805dc2856433"
+        }
+      ]
+    },
+    {
+      "key": "pet",
+      "name": "Commodore PET",
+      "defaultCore": "vice_xpet",
+      "cores": [
+        "vice_xpet"
+      ],
+      "fkSystemIds": [
+        240
+      ],
+      "bios": []
+    },
+    {
+      "key": "plus4",
+      "name": "Commodore Plus/4",
+      "defaultCore": "vice_xplus4",
+      "cores": [
+        "vice_xplus4"
+      ],
+      "fkSystemIds": [
+        99
+      ],
+      "bios": []
+    },
+    {
+      "key": "vic20",
+      "name": "Commodore VIC-20",
+      "defaultCore": "vice_xvic",
+      "cores": [
+        "vice_xvic"
+      ],
+      "fkSystemIds": [
+        73
+      ],
+      "bios": []
+    },
+    {
+      "key": "mame",
+      "name": "MAME",
+      "defaultCore": "mame2003_plus",
+      "cores": [
+        "mame2003_plus",
+        "mame2003"
+      ],
+      "fkSystemIds": [],
+      "bios": []
+    },
+    {
+      "key": "nes",
+      "name": "NES / Famicom",
+      "defaultCore": "fceumm",
+      "cores": [
+        "fceumm",
+        "nestopia"
+      ],
+      "fkSystemIds": [
+        3,
+        106,
+        278
+      ],
+      "bios": [
+        {
+          "file": "disksys.rom",
+          "desc": "Family Computer Disk System BIOS - Required for Famicom Disk System emulation",
+          "requirement": "conditional",
+          "md5": "ca30b50f880eb660a320674ed365ef7a"
+        },
+        {
+          "file": "gamegenie.nes",
+          "desc": "Game Genie add-on cartridge - Required for Game Genei Add-on emulation (Only supported on the fceumm core)",
+          "requirement": "conditional",
+          "md5": "7f98d77d7a094ad7d069b74bd553ec98",
+          "coreOnly": "fceumm"
+        }
+      ]
+    },
+    {
+      "key": "3ds",
+      "name": "3DS",
+      "defaultCore": "azahar",
+      "cores": [
+        "azahar"
+      ],
+      "fkSystemIds": [
+        17
+      ],
+      "bios": []
+    },
+    {
+      "key": "n64",
+      "name": "Nintendo 64",
+      "defaultCore": "mupen64plus_next",
+      "cores": [
+        "mupen64plus_next",
+        "parallel_n64"
+      ],
+      "fkSystemIds": [
+        14,
+        122
+      ],
+      "bios": []
+    },
+    {
+      "key": "nds",
+      "name": "Nintendo DS",
+      "defaultCore": "melonds",
+      "cores": [
+        "melonds",
+        "desmume",
+        "desmume2015"
+      ],
+      "fkSystemIds": [
+        15
+      ],
+      "bios": [
+        {
+          "file": "bios7.bin",
+          "desc": "NDS ARM7 BIOS - Required",
+          "requirement": "unspecified",
+          "md5": "df692a80a5b1bc90728bc3dfc76cd948"
+        },
+        {
+          "file": "bios9.bin",
+          "desc": "NDS ARM9 BIOS - Required",
+          "requirement": "unspecified",
+          "md5": "a392174eb3e572fed6447e956bde4b25"
+        },
+        {
+          "file": "firmware.bin",
+          "desc": "NDS Firmware - Required",
+          "requirement": "unspecified",
+          "md5": "145eaef5bd3037cbc247c213bb3da1b3"
+        },
+        {
+          "file": "dsi_bios7.bin",
+          "desc": "DSi ARM7 BIOS - Optional",
+          "requirement": "optional",
+          "md5": null
+        },
+        {
+          "file": "dsi_bios9.bin",
+          "desc": "DSi ARM9 BIOS - Optional",
+          "requirement": "optional",
+          "md5": null
+        },
+        {
+          "file": "dsi_firmware.bin",
+          "desc": "DSi Firmware - Optional",
+          "requirement": "optional",
+          "md5": null
+        },
+        {
+          "file": "dsi_nand.bin",
+          "desc": "DSi NAND - Optional",
+          "requirement": "optional",
+          "md5": null
+        },
+        {
+          "file": "dsi_sd_card.bin",
+          "desc": "DSi SD Card - Optional",
+          "requirement": "optional",
+          "md5": null
+        }
+      ],
+      "biosCoreOnly": "melonds",
+      "biosGroups": [
+        {
+          "id": "console",
+          "type": "profile",
+          "title": "机型（NDS / DSi）",
+          "required": true,
+          "defaultProfile": "nds",
+          "profiles": [
+            {
+              "id": "nds",
+              "title": "Nintendo DS（NDS）",
+              "items": [
+                "bios7.bin",
+                "bios9.bin",
+                "firmware.bin"
+              ],
+              "options": {
+                "melonds_console_mode": "DS"
+              }
+            },
+            {
+              "id": "dsi",
+              "title": "Nintendo DSi（DSi）",
+              "items": [
+                "dsi_bios7.bin",
+                "dsi_bios9.bin",
+                "dsi_firmware.bin",
+                "dsi_nand.bin"
+              ],
+              "optionalItems": [
+                "dsi_sd_card.bin"
+              ],
+              "options": {
+                "melonds_console_mode": "DSi"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "gb",
+      "name": "Nintendo GameBoy",
+      "defaultCore": "gambatte",
+      "cores": [
+        "gambatte"
+      ],
+      "fkSystemIds": [
+        9,
+        10,
+        127,
+        128
+      ],
+      "bios": [
+        {
+          "file": "gb_bios.bin",
+          "desc": "Game Boy BIOS - Optional",
+          "requirement": "optional",
+          "md5": "32fbbd84168d3482956eb3c5051637f5"
+        },
+        {
+          "file": "gbc_bios.bin",
+          "desc": "Game Boy Color BIOS - Optional",
+          "requirement": "optional",
+          "md5": "dbfce9db9deaa2567f6a84fde55f9680"
+        }
+      ],
+      "biosGroups": [
+        {
+          "id": "main",
+          "type": "one",
+          "title": "启动 BIOS（GB / GBC）",
+          "required": false,
+          "defaultFile": "gbc_bios.bin",
+          "items": [
+            "gbc_bios.bin",
+            "gb_bios.bin"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "gba",
+      "name": "Nintendo GameBoy Advance",
+      "defaultCore": "mgba",
+      "cores": [
+        "mgba"
+      ],
+      "fkSystemIds": [
+        12,
+        119
+      ],
+      "bios": [
+        {
+          "file": "gba_bios.bin",
+          "desc": "Game Boy Advance BIOS - Optional",
+          "requirement": "optional",
+          "md5": "a860e8c0b6d573d191e4ec7db1b1e4f6"
+        }
+      ],
+      "biosGroups": [
+        {
+          "id": "main",
+          "type": "one",
+          "title": "启动 BIOS（GBA）",
+          "required": false,
+          "defaultFile": "gba_bios.bin",
+          "items": [
+            "gba_bios.bin"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "psx",
+      "name": "PlayStation",
+      "defaultCore": "pcsx_rearmed",
+      "cores": [
+        "mednafen_psx_hw",
+        "pcsx_rearmed"
+      ],
+      "fkSystemIds": [
+        57
+      ],
+      "bios": [
+        {
+          "file": "scph5500.bin",
+          "desc": "PS1 JP BIOS - Required for JP games",
+          "requirement": "conditional",
+          "md5": "8dd7d5296a650fac7319bce665a6a53c",
+          "region": "JP"
+        },
+        {
+          "file": "scph5501.bin",
+          "desc": "PS1 US BIOS - Required for US games",
+          "requirement": "conditional",
+          "md5": "490f666e1afb15b7362b406ed1cea246",
+          "region": "US"
+        },
+        {
+          "file": "scph5502.bin",
+          "desc": "PS1 EU BIOS - Required for EU games",
+          "requirement": "conditional",
+          "md5": "32736f17079d0b2b7024407c39bd3050",
+          "region": "EU"
+        },
+        {
+          "file": "PSXONPSP660.bin",
+          "desc": "Extracted from a PSP",
+          "requirement": "unspecified",
+          "md5": "c53ca5908936d412331790f4426c6c33"
+        },
+        {
+          "file": "scph101.bin",
+          "desc": "Version 4.4 03/24/00 A",
+          "requirement": "unspecified",
+          "md5": "6e3735ff4c7dc899ee98981385f6f3d0"
+        },
+        {
+          "file": "scph7001.bin",
+          "desc": "Version 4.1 12/16/97 A",
+          "requirement": "unspecified",
+          "md5": "1e68c231d0896b7eadcad1d7d8e76129"
+        },
+        {
+          "file": "scph1001.bin",
+          "desc": "Version 2.0 05/07/95 A",
+          "requirement": "unspecified",
+          "md5": "924e392ed05558ffdb115408c263dccf"
+        }
+      ],
+      "biosGroups": [
+        {
+          "id": "main",
+          "type": "one",
+          "title": "启动 BIOS（主机型号）",
+          "required": true,
+          "defaultFile": "scph5501.bin",
+          "items": [
+            "scph5500.bin",
+            "scph5501.bin",
+            "scph5502.bin",
+            "PSXONPSP660.bin",
+            "scph101.bin",
+            "scph7001.bin",
+            "scph1001.bin"
+          ],
+          "allowCustom": true,
+          "customExtensions": [
+            ".bin"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "psp",
+      "name": "Playstation Portable (PSP)",
+      "defaultCore": "ppsspp",
+      "cores": [
+        "ppsspp"
+      ],
+      "fkSystemIds": [
+        61,
+        172
+      ],
+      "bios": []
+    },
+    {
+      "key": "sega32x",
+      "name": "Sega 32X",
+      "defaultCore": "picodrive",
+      "cores": [
+        "picodrive"
+      ],
+      "fkSystemIds": [
+        19
+      ],
+      "bios": []
+    },
+    {
+      "key": "segaCD",
+      "name": "Sega CD",
+      "defaultCore": "genesis_plus_gx",
+      "cores": [
+        "genesis_plus_gx",
+        "picodrive"
+      ],
+      "fkSystemIds": [
+        20
+      ],
+      "bios": [
+        {
+          "file": "bios_CD_E.bin",
+          "desc": "MegaCD EU BIOS - Required",
+          "requirement": "unspecified",
+          "md5": "e66fa1dc5820d254611fdcdba0662372",
+          "region": "EU"
+        },
+        {
+          "file": "bios_CD_U.bin",
+          "desc": "SegaCD US BIOS - Required",
+          "requirement": "unspecified",
+          "md5": "2efd74e3232ff260e371b99f84024f7f",
+          "region": "US"
+        },
+        {
+          "file": "bios_CD_J.bin",
+          "desc": "MegaCD JP BIOS - Required",
+          "requirement": "unspecified",
+          "md5": "278a9397d192149e84e820ac621a8edd",
+          "region": "JP"
+        }
+      ],
+      "biosGroups": [
+        {
+          "id": "region",
+          "type": "multi",
+          "title": "MD-CD 区域 BIOS",
+          "required": true,
+          "items": [
+            "bios_CD_U.bin",
+            "bios_CD_E.bin",
+            "bios_CD_J.bin"
+          ],
+          "allowCustom": false
+        }
+      ]
+    },
+    {
+      "key": "segaGG",
+      "name": "Sega Game Gear",
+      "defaultCore": "genesis_plus_gx",
+      "cores": [
+        "genesis_plus_gx"
+      ],
+      "fkSystemIds": [
+        21
+      ],
+      "bios": [
+        {
+          "file": "bios.gg",
+          "desc": "GameGear BIOS (bootrom) - Optional",
+          "requirement": "optional",
+          "md5": "672e104c3be3a238301aceffc3b23fd6"
+        }
+      ]
+    },
+    {
+      "key": "segaMS",
+      "name": "Sega Master System",
+      "defaultCore": "smsplus",
+      "cores": [
+        "smsplus",
+        "genesis_plus_gx",
+        "picodrive"
+      ],
+      "fkSystemIds": [
+        2
+      ],
+      "bios": [
+        {
+          "file": "bios_E.sms",
+          "desc": "MasterSystem EU BIOS",
+          "requirement": "unspecified",
+          "md5": "840481177270d5642a14ca71ee72844c"
+        },
+        {
+          "file": "bios_U.sms",
+          "desc": "MasterSystem US BIOS",
+          "requirement": "unspecified",
+          "md5": "840481177270d5642a14ca71ee72844c"
+        },
+        {
+          "file": "bios_J.sms",
+          "desc": "MasterSystem JP BIOS",
+          "requirement": "unspecified",
+          "md5": "24a519c53f67b00640d0048ef7089105"
+        }
+      ]
+    },
+    {
+      "key": "segaMD",
+      "name": "Sega Mega Drive",
+      "defaultCore": "genesis_plus_gx",
+      "cores": [
+        "genesis_plus_gx",
+        "picodrive"
+      ],
+      "fkSystemIds": [
+        1,
+        203,
+        301
+      ],
+      "bios": [
+        {
+          "file": "bios_MD.bin",
+          "desc": "MegaDrive TMSS startup ROM",
+          "requirement": "unspecified",
+          "md5": "45e298905a08f9cfb38fd504cd6dbc84"
+        }
+      ]
+    },
+    {
+      "key": "segaSaturn",
+      "name": "Sega Saturn",
+      "defaultCore": "yabause",
+      "cores": [
+        "yabause"
+      ],
+      "fkSystemIds": [
+        22
+      ],
+      "bios": [
+        {
+          "file": "saturn_bios.bin",
+          "desc": "Saturn BIOS",
+          "requirement": "unspecified",
+          "md5": "af5828fdff51384f99b3c4926be27762"
+        }
+      ]
+    },
+    {
+      "key": "snes",
+      "name": "SNES",
+      "defaultCore": "snes9x",
+      "cores": [
+        "snes9x"
+      ],
+      "fkSystemIds": [
+        4,
+        107,
+        108,
+        201,
+        202,
+        210
+      ],
+      "bios": [
+        {
+          "file": "BS-X.bin",
+          "desc": "BS-X - Sore wa Namae o Nusumareta Machi no Monogatari (Japan) (Rev 1) - Optional",
+          "requirement": "optional",
+          "md5": "fed4d8242cfbed61343d53d48432aced"
+        },
+        {
+          "file": "STBIOS.bin",
+          "desc": "Sufami Turbo (Japan) - Optional",
+          "requirement": "optional",
+          "md5": "d3a44ba7d42a74d3ac58cb9c14c6a5ca"
+        }
+      ]
+    },
+    {
+      "key": "vb",
+      "name": "Virtual Boy",
+      "defaultCore": "beetle_vb",
+      "cores": [
+        "beetle_vb"
+      ],
+      "fkSystemIds": [
+        11
+      ],
+      "bios": []
+    },
+    {
+      "key": "ngp",
+      "name": "Neo Geo Pocket / Neo Geo Pocket Color",
+      "defaultCore": "mednafen_ngp",
+      "cores": [
+        "mednafen_ngp"
+      ],
+      "fkSystemIds": [
+        25,
+        82
+      ],
+      "bios": []
+    },
+    {
+      "key": "pce",
+      "name": "PC Engine / TurboGrafx-16",
+      "defaultCore": "mednafen_pce",
+      "cores": [
+        "mednafen_pce"
+      ],
+      "fkSystemIds": [
+        31,
+        50,
+        105,
+        114
+      ],
+      "bios": [
+        {
+          "file": "syscard3.pce",
+          "desc": "Super CD-ROM2 System Card V3.0 (Japan) - Required for CD games",
+          "requirement": "conditional",
+          "md5": "38179df8f4ac870017db21ebcbf53114"
+        },
+        {
+          "file": "syscard2.pce",
+          "desc": "CD-ROM System Card V2.0 (Japan) - Optional",
+          "requirement": "optional",
+          "md5": "3cdd6614a918616bfc41c862e889dd79"
+        },
+        {
+          "file": "syscard1.pce",
+          "desc": "CD-ROM System Card V1.0 (Japan) - Optional",
+          "requirement": "optional",
+          "md5": "2b7ccb3d86baa18f6402c176f3065082"
+        },
+        {
+          "file": "syscard3u.pce",
+          "desc": "TurboGrafx-CD System Card V3.0 (US) - Optional",
+          "requirement": "optional",
+          "md5": "0754f903b52e3b3342202bdafb13efa5"
+        },
+        {
+          "file": "syscard2u.pce",
+          "desc": "TurboGrafx-CD System Card V2.0 (US) - Optional",
+          "requirement": "optional",
+          "md5": "94279f315e8b52904f65ab3108542afe"
+        },
+        {
+          "file": "gexpress.pce",
+          "desc": "Games Express CD Card - Optional",
+          "requirement": "optional",
+          "md5": "6d2cb14fc3e1f65ceb135633d1694122"
+        }
+      ]
+    },
+    {
+      "key": "pcfx",
+      "name": "PC-FX",
+      "defaultCore": "mednafen_pcfx",
+      "cores": [
+        "mednafen_pcfx"
+      ],
+      "fkSystemIds": [
+        72
+      ],
+      "bios": [
+        {
+          "file": "pcfx.rom",
+          "desc": "PC-FX BIOS (v1.0) - Required",
+          "requirement": "required",
+          "md5": "08e36edbea28a017f79f8d4f7ff9b6d7"
+        }
+      ]
+    },
+    {
+      "key": "ws",
+      "name": "WonderSwan / WonderSwan Color",
+      "defaultCore": "mednafen_wswan",
+      "cores": [
+        "mednafen_wswan"
+      ],
+      "fkSystemIds": [
+        45,
+        46,
+        237
+      ],
+      "bios": []
+    },
+    {
+      "key": "dos",
+      "name": "DOS",
+      "defaultCore": "dosbox_pure",
+      "cores": [
+        "dosbox_pure"
+      ],
+      "fkSystemIds": [
+        135
+      ],
+      "bios": []
+    }
+  ]
+}
