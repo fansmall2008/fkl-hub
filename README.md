@@ -50,6 +50,32 @@ distribution/fkl-hub/fkl-hub-0.1.0-universal.zip        (Windows build, runs on 
 distribution/fkl-hub/fkl-hub-0.1.0-universal.tar.gz     (Linux build, runs on both platforms)
 ```
 
+## Linux distributions
+
+Running the universal package is the same three steps on every Linux distribution (the launcher is plain POSIX `sh` and the application is platform-neutral JARs, so nothing in the package depends on the distribution):
+
+1. Extract the package: `tar -xzf fkl-hub-<version>-universal.tar.gz`
+2. Install Java 17+ (skip this step if the package was built with `--with-runtime`)
+3. Run `sh bin/fkl-hub.sh` — from a terminal inside the desktop session, or with the display variables below when starting over SSH.
+
+Only the Java installation command differs:
+
+| Distribution | Install Java 17+ | Notes |
+| --- | --- | --- |
+| Debian / Ubuntu / Mint | `sudo apt install -y openjdk-17-jre` | |
+| RHEL / Rocky / Alma / CentOS Stream / Fedora | `sudo dnf install -y java-17-openjdk` | Do not install only `java-17-openjdk-headless` — it lacks the X11/Swing libraries and the GUI will not start |
+| Arch / Manjaro | `sudo pacman -S jre17-openjdk` | |
+| openSUSE | `sudo zypper install java-17-openjdk` | |
+| Alpine (musl) | `apk add openjdk17-jre` | JARs only: the bundled `--with-runtime` jlink runtime is glibc and does not run on musl; JCEF big-screen mode is unsupported |
+
+Things that do vary between distributions:
+
+- **Desktop session** — fkl-hub is a Swing GUI and needs a graphical session (X11 or Xvfb). On a headless server, run only the FK kernel (`fk/webGamelistOper-<version>.jar`, web UI on port 8080) and use it from a browser.
+- **Starting the GUI over SSH** — export the graphical session environment first: `DISPLAY=:0`, `XDG_RUNTIME_DIR=/run/user/<uid>`, `DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/<uid>/bus`, and `XAUTHORITY` (GNOME Wayland: `/run/user/<uid>/.mutter-Xwaylandauth.*`; X11 desktops such as XFCE/MATE usually just need `DISPLAY=:0` and `~/.Xauthority`).
+- **CJK fonts** — minimal installs (bare Arch, server editions) may lack CJK fonts, so Chinese text in the Swing UI renders as boxes; install `fonts-noto-cjk`, `wqy-zenhei` or equivalent.
+- **Firewall** — to open the FK web UI from the LAN, allow port 8080: `ufw` on Ubuntu/Debian (`sudo ufw allow 8080/tcp`), `firewalld` on RHEL/Fedora/openSUSE (`sudo firewall-cmd --add-port=8080/tcp`).
+- **Architecture and glibc** — the JARs are architecture-neutral, but Java must match the CPU (`x86_64` / `aarch64`); JDK 17 requires glibc ≥ 2.17 (CentOS 7, Ubuntu 18.04 and newer are fine). A `--with-runtime` package only bundles the runtime of the platform it was built on.
+
 ## Auto-update
 
 fkl-hub checks GitHub Releases for updates of both itself and the FK kernel (`webGamelistOper-*.jar`) and installs them on demand: check → the user confirms in the update dialog → download → replace → restart. Nothing is installed silently.
@@ -75,8 +101,9 @@ Configuration keys in `<home>/guardian.properties`:
 | `update.api.base` | `https://api.github.com` | GitHub API base URL |
 | `update.hub.repo` | `fansmall2008/fkl-hub` | Repository that publishes fkl-hub releases |
 | `update.fk.repo` | `fansmall2008/Frontend-Killer` | Repository that publishes FK kernel releases |
+| `update.github.token` | (empty) | Optional GitHub API token (no scopes needed); raises the API rate limit from 60 to 5000 requests/hour |
 
-Unauthenticated GitHub API access is rate limited (HTTP 403) on some networks; the dialog then reports the error and the check can be retried later.
+Unauthenticated GitHub API access is rate limited (HTTP 403) on some networks; the dialog then reports the error and the check can be retried later. Entering a token on the "Check updates" tab (stored as `update.github.token` in `guardian.properties`) raises the limit to 5000 requests/hour.
 
 ## Releasing fkl-hub
 
