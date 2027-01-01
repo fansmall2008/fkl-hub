@@ -51,14 +51,14 @@ public final class AutoStartManager {
         }
     }
 
-    /** 拼接当前程序的启动命令（打包后为可执行文件；开发模式下退化为 java 命令） */
+    /** 拼接当前程序的启动命令（jpackage 打包后为可执行文件；通用发行包/开发模式下退化为 java 命令，Windows 用 javaw 避免控制台窗口） */
     public static String launchCommand() {
         String appPath = System.getProperty("jpackage.app-path");
         if (appPath != null && !appPath.isBlank()) {
             return quote(appPath);
         }
         String javaExe = Paths.get(System.getProperty("java.home"), "bin",
-                isWindows() ? "java.exe" : "java").toString();
+                isWindows() ? "javaw.exe" : "java").toString();
         String classPath = System.getProperty("java.class.path", "");
         String[] entries = classPath.split(java.io.File.pathSeparator);
         if (entries.length == 1 && entries[0].endsWith(".jar")) {

@@ -1,9 +1,12 @@
 package com.fkl.hub.agent.config;
 
 import java.io.IOException;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.CodeSource;
+import java.security.ProtectionDomain;
 
 /**
  * Path resolution for the hub home directory.
@@ -68,10 +71,18 @@ public final class HubPaths {
     }
 
     /**
-     * Root directory of the packaged app-image (or the working directory in development).
-     * Windows: {@code <base>/fkl-hub.exe -> <base>}; Linux: {@code <base>/bin/fkl-hub -> <base>}.
+     * Application root directory. Priority:
+     * 1) {@code -Dfkl.base=<base>} set by the launcher scripts (Tomcat-style universal package);
+     * 2) jpackage app-image ({@code jpackage.app-path}):
+     *    Windows {@code <base>/fkl-hub.exe -> <base>}; Linux {@code <base>/bin/fkl-hub -> <base>};
+     * 3) universal package layout: jar under {@code <base>/app/hub-app-*.jar -> <base>};
+     * 4) development (classes directory): current working directory.
      */
     public static Path appBase() {
+        String base = System.getProperty("fkl.base");
+        if (base != null && !base.isBlank()) {
+            return Paths.get(base).toAbsolutePath().normalize();
+        }
         String appPath = System.getProperty("jpackage.app-path");
         if (appPath != null && !appPath.isBlank()) {
             Path p = Paths.get(appPath).toAbsolutePath().normalize();
@@ -93,7 +104,34 @@ public final class HubPaths {
             }
             return dir;
         }
+        Path detected = detectUniversalBase();
+        if (detected != null) {
+            return detected;
+        }
         return Paths.get("").toAbsolutePath().normalize();
+    }
+
+    /** Universal package: code source jar under {@code <base>/app/} returns {@code <base>}; classes dir returns null. */
+    private static Path detectUniversalBase() {
+        try {
+            ProtectionDomain pd = HubPaths.class.getProtectionDomain();
+            CodeSource cs = pd == null ? null : pd.getCodeSource();
+            URL loc = cs == null ? null : cs.getLocation();
+            if (loc == null) {
+                return null;
+            }
+            Path path = Paths.get(loc.toURI()).toAbsolutePath().normalize();
+            if (!Files.isRegularFile(path)) {
+                return null;
+            }
+            Path app = path.getParent();
+            if (app == null || !"app".equals(fileName(app))) {
+                return null;
+            }
+            return app.getParent();
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     public Path home() {

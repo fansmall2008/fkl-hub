@@ -12,7 +12,7 @@ rem    1. Verify the version string is in sync across pom.xml, the three
 rem       module poms, GuardianApp.java, HubInfo.java, build-hub.bat and build-hub.sh
 rem    2. Build the self-contained package with build-hub.bat (unless --skip-build)
 rem    3. Create the GitHub Release v<version> on fansmall2008/fkl-hub (or upload
-rem       to it when it already exists) and attach fkl-hub-<version>-windows-x64.zip
+rem       to it when it already exists) and attach fkl-hub-<version>-universal.zip
 rem       via the gh CLI; an existing asset with the same name is never overwritten
 rem
 rem  Prerequisites:
@@ -115,7 +115,7 @@ if defined SKIP_BUILD (
 )
 
 rem ---- 3/4 locate artifact and check gh ----
-set "ARCHIVE=%FK_ROOT%\distribution\fkl-hub\%APP_NAME%-%VERSION%-windows-x64.zip"
+set "ARCHIVE=%FK_ROOT%\distribution\fkl-hub\%APP_NAME%-%VERSION%-universal.zip"
 if not exist "%ARCHIVE%" (
     echo [ERROR] Missing package: %ARCHIVE%
     echo         Run build-hub.bat first, or check that APP_VERSION in build-hub.bat matches %VERSION%
@@ -143,7 +143,7 @@ if not errorlevel 1 (
     echo [4/4] Release %TAG% already exists on %HUB_REPO%, uploading package ...
     gh release upload "%TAG%" "%ARCHIVE%" -R "%HUB_REPO%"
     if errorlevel 1 (
-        echo [ERROR] gh release upload failed ^(asset %APP_NAME%-%VERSION%-windows-x64.zip may already exist^)
+        echo [ERROR] gh release upload failed ^(asset %APP_NAME%-%VERSION%-universal.zip may already exist^)
         popd
         exit /b 1
     )

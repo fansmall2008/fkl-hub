@@ -259,6 +259,25 @@ class UpdateServiceTest {
                 UpdateService.selectHubAsset(assets, "Linux", "arm64").name());
         assertNull(UpdateService.selectHubAsset(assets, "Mac OS X", "aarch64"));
         assertNull(UpdateService.selectHubAsset(List.of(), "Windows", "amd64"));
+
+        // 仅有 Tomcat 式通用发行包时回退选用通用包
+        List<ReleaseAsset> universalOnly = List.of(
+                new ReleaseAsset("fkl-hub-0.2.0-universal.zip", "u1", 1),
+                new ReleaseAsset("fkl-hub-0.2.0-universal.tar.gz", "u2", 1));
+        assertEquals("fkl-hub-0.2.0-universal.zip",
+                UpdateService.selectHubAsset(universalOnly, "Windows 11", "amd64").name());
+        assertEquals("fkl-hub-0.2.0-universal.tar.gz",
+                UpdateService.selectHubAsset(universalOnly, "Linux", "amd64").name());
+        // 平台专属包优先于通用包
+        List<ReleaseAsset> mixed = List.of(
+                new ReleaseAsset("fkl-hub-0.2.0-universal.zip", "u1", 1),
+                new ReleaseAsset("fkl-hub-0.2.0-windows-x64.zip", "u2", 1),
+                new ReleaseAsset("fkl-hub-0.2.0-universal.tar.gz", "u3", 1),
+                new ReleaseAsset("fkl-hub-0.2.0-linux-x64.tar.gz", "u4", 1));
+        assertEquals("fkl-hub-0.2.0-windows-x64.zip",
+                UpdateService.selectHubAsset(mixed, "Windows 11", "amd64").name());
+        assertEquals("fkl-hub-0.2.0-linux-x64.tar.gz",
+                UpdateService.selectHubAsset(mixed, "Linux", "amd64").name());
     }
 
     @Test

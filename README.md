@@ -16,7 +16,8 @@ Formerly `fkl-agent`; the repository was renamed to `fkl-hub` when the guardian 
 | `hub-ui/` | Big-screen mode v2 web assets (HTML/CSS/JS/theme packages) served by the hub-agent loopback server |
 | `hub-agent/` | Agent core library: FK connection via `fkl-sdk`, RetroArch detection, core scanning, caches, launch resolution, loopback UI server |
 | `hub-app/` | Desktop shell: FK-Guard process manager, environment settings, big-screen window (Swing + FlatLaf + JCEF) |
-| `build-hub.bat` / `build-hub.sh` | Build the self-contained desktop package (jlink runtime + jpackage app-image + zip / tar.gz) |
+| `bin/fkl-hub.bat` / `bin/fkl-hub.sh` | Launchers for the Tomcat-style universal package (same folder works on Windows and Linux) |
+| `build-hub.bat` / `build-hub.sh` | Build the Tomcat-style universal package (`bin/` + `app/` + `fk/` + optional `runtime/` + zip / tar.gz) |
 | `release-hub.bat` / `release-hub.sh` | Publish a GitHub Release (`fansmall2008/fkl-hub`) and upload the built package via the `gh` CLI |
 | [`docs/agent-api-v1.md`](docs/agent-api-v1.md) | Agent API v1 contract copy (single source of truth lives with FK and [`fkl-sdk`](https://github.com/fansmall2008/fkl-sdk)) |
 
@@ -38,15 +39,15 @@ mvn test
 mvn package
 ```
 
-`build-hub.bat` (Windows) / `build-hub.sh` (Linux) additionally require `target\webGamelistOper-<version>.jar` in the FK working copy (the parent folder of this repository) and produce the self-contained package under `<fk-root>/distribution/fkl-hub/`:
+`build-hub.bat` (Windows) / `build-hub.sh` (Linux) additionally require `target\webGamelistOper-<version>.jar` in the FK working copy (the parent folder of this repository) and produce the Tomcat-style universal package under `<fk-root>/distribution/fkl-hub/`. The same folder runs on Windows (`bin\fkl-hub.bat`) and Linux (`bin/fkl-hub.sh`, via `sh bin/fkl-hub.sh` or `bash bin/fkl-hub.sh`): both scripts locate the package root from their own location, prefer a bundled runtime under `runtime/<os>-<arch>/`, then `JAVA_HOME`, then `java` on `PATH`, and require Java 17+ unless built with `--with-runtime` (jlink runtime for the build platform).
 
-The JCEF native Chromium bundle is not stored in the repository: on the first big-screen launch jcefmaven downloads and extracts it into `<home>/cache/jcef`.
+The JCEF native Chromium bundle is not stored in the repository: on the first big-screen launch jcefmaven downloads and extracts it into `<home>/cache/jcef` (for the current OS/arch).
 
 
 ```
-distribution/fkl-hub/fkl-hub/                          ready-to-run folder (bundled runtime)
-distribution/fkl-hub/fkl-hub-0.1.0-windows-x64.zip     (Windows)
-distribution/fkl-hub/fkl-hub-0.1.0-linux-x64.tar.gz    (Linux, build on Linux)
+distribution/fkl-hub/fkl-hub-0.1.0-universal/           ready-to-run folder (bin + app + fk)
+distribution/fkl-hub/fkl-hub-0.1.0-universal.zip        (Windows build, runs on both platforms)
+distribution/fkl-hub/fkl-hub-0.1.0-universal.tar.gz     (Linux build, runs on both platforms)
 ```
 
 ## Auto-update
@@ -57,12 +58,12 @@ Update sources (configurable in `guardian.properties`):
 
 | Component | GitHub repository | Asset selected |
 | --- | --- | --- |
-| fkl-hub | `fansmall2008/fkl-hub` | `fkl-hub-<version>-windows-x64.zip` / `fkl-hub-<version>-linux-<arch>.tar.gz` |
+| fkl-hub | `fansmall2008/fkl-hub` | `fkl-hub-<version>-windows-x64.zip` / `fkl-hub-<version>-linux-<arch>.tar.gz`; fallback `fkl-hub-<version>-universal.zip` (Windows) / `fkl-hub-<version>-universal.tar.gz` (Linux) |
 | FK kernel | `fansmall2008/Frontend-Killer` | `<version>-jar.zip` (preferred) or `webGamelistOper-<version>.jar` |
 
 - Entry points: background auto-check 3 s after start-up (toggle in Settings or `update.auto.check=false`, only notifies, never installs), the "Check updates" button in the main window and the "检查更新" tray menu item. The dialog lists current/latest versions, release notes, the state of the local FK components (kernel jar / `data/rules`) and installs the FK kernel and/or fkl-hub.
 - FK kernel update: stops FK if it is running, backs up the old jar to `<home>/backups/fk/<name>.<timestamp>.bak`, swaps in the new jar (a changed file name is supported and `fkJar` in `guardian.properties` is updated accordingly; stale `fk.dir` / `fkJar` settings are repaired), merges `data/rules` / `data/themes` from `<ver>-jar.zip` only when missing and creates the data directory skeleton, restarts FK when it was running and rolls back to the old jar (then restarts it) if the new version fails its health check. When no FK jar is present yet the kernel is installed into the configured/valid `fk.dir` or `<appBase>/fk` (created on demand).
-- fkl-hub self-update (packaged app only, not development runs): downloads and validates the platform package under `<home>/update/staging-<timestamp>`, stops FK, writes an apply script (`<home>/update/apply-update-<timestamp>.ps1` on Windows / `.sh` on Linux, log in `<home>/update/update.log`), launches it detached and exits. The script waits for the old process, replaces the app files while keeping `fk/` data, configuration, cache and logs, then merges missing local components from the package's `fk/` only when absent (kernel jar when none exists; `data/rules`, `data/themes` files that do not exist yet; data directory skeleton — existing files are never overwritten and `data/database` is never touched), and relaunches fkl-hub with the original arguments; a `<home>/update/restart-fk.flag` marker makes the new process restart FK automatically.
+- fkl-hub self-update (jpackage packaged app only, not development or script/universal-package runs): downloads and validates the platform package under `<home>/update/staging-<timestamp>`, stops FK, writes an apply script (`<home>/update/apply-update-<timestamp>.ps1` on Windows / `.sh` on Linux, log in `<home>/update/update.log`), launches it detached and exits. The script waits for the old process, replaces the app files while keeping `fk/` data, configuration, cache and logs, then merges missing local components from the package's `fk/` only when absent (kernel jar when none exists; `data/rules`, `data/themes` files that do not exist yet; data directory skeleton — existing files are never overwritten and `data/database` is never touched), and relaunches fkl-hub with the original arguments; a `<home>/update/restart-fk.flag` marker makes the new process restart FK automatically. In script/universal-package runs the dialog asks you to download and replace the program files manually (the package layout is still recognised for staging/repair validation).
 - Complete local components: when the local `fk/` is missing the kernel jar and/or `data/rules`, the dialog offers a "补齐本地组件" button (packaged app only) that downloads the current fkl-hub package, merges only the missing parts into the FK directory without overwriting anything, repairs stale `fk.dir` / `fkJar` settings and refreshes the main window — useful when fkl-hub is already up to date but the FK kernel or rules were removed.
 - CLI check without UI: `fkl-hub --check-updates` (or `java -jar hub-app-<version>.jar --check-updates [--home=DIR] [--fk-dir=DIR]`) prints one line per component and exits without starting the hub-agent or taking the single-instance lock.
 
@@ -84,8 +85,8 @@ Auto-update relies on GitHub Releases on `fansmall2008/fkl-hub` whose asset name
 1. Bump the version in all 8 locations — the release script verifies they match: `pom.xml`, `hub-ui/pom.xml`, `hub-agent/pom.xml`, `hub-app/pom.xml`, `GuardianApp.java`, `HubInfo.java`, `build-hub.bat`, `build-hub.sh`.
 2. Commit and push to `origin` first (the release tags the remote default branch).
 3. Run the release script (requires the `gh` CLI, logged in with `gh auth login`):
-   - Windows: `release-hub.bat 0.2.0` — builds with `build-hub.bat`, creates release `v0.2.0` and uploads `fkl-hub-0.2.0-windows-x64.zip` from `<fk-root>/distribution/fkl-hub/`.
-   - Linux: `./release-hub.sh 0.2.0` — builds with `build-hub.sh`, creates release `v0.2.0` and uploads `fkl-hub-0.2.0-linux-$(uname -m).tar.gz`.
+   - Windows: `release-hub.bat 0.2.0` — builds with `build-hub.bat`, creates release `v0.2.0` and uploads `fkl-hub-0.2.0-universal.zip` from `<fk-root>/distribution/fkl-hub/`.
+   - Linux: `./release-hub.sh 0.2.0` — builds with `build-hub.sh`, creates release `v0.2.0` and uploads `fkl-hub-0.2.0-universal.tar.gz`.
 
 If release `v<version>` already exists (for example created from the other platform), the script uploads the package to that release instead; an existing asset with the same name is never overwritten. Options: `--skip-build` (reuse the existing package), `--notes-file FILE` (custom release notes, default is GitHub generated notes), `--prerelease`, `--draft`.
 

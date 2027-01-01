@@ -27,7 +27,9 @@ import java.util.zip.ZipInputStream;
  *    data/rules、data/themes 与数据目录骨架（不覆盖已有文件，保留 fk/ 数据、配置、缓存与日志）；
  * 3) launchScript：以独立进程启动替换脚本，脚本最后会重新启动新版本 fkl-hub；
  * 4) repairFkComponents：独立「补齐本地组件」入口，从当前版本安装包只补缺合并 fk/。
- * 仅支持 jpackage 打包运行模式（存在 jpackage.app-path）。
+ * 安装包布局识别支持 jpackage app-image（Windows: fkl-hub.exe + app + runtime；
+ * Linux: bin/fkl-hub + lib）与 Tomcat 式通用发行包（bin/fkl-hub.bat|fkl-hub.sh + app）。
+ * 自更新仅支持 jpackage 打包运行模式（存在 jpackage.app-path）；通用包可被 prepare/repair 解析。
  */
 public final class HubInstaller {
 
@@ -156,17 +158,30 @@ public final class HubInstaller {
                 && Files.isDirectory(dir.resolve("app"));
         boolean linuxLayout = Files.isRegularFile(dir.resolve("bin").resolve("fkl-hub"))
                 && Files.isDirectory(dir.resolve("lib"));
-        return windowsLayout || linuxLayout;
+        boolean universalLayout = isUniversalLayout(dir);
+        return windowsLayout || linuxLayout || universalLayout;
     }
 
-    /** 校验安装包结构：可执行文件、程序目录、hub-app-*.jar（Windows 还需 runtime） */
+    /** 通用发行包布局：bin/fkl-hub.bat 或 bin/fkl-hub.sh + app 目录 */
+    static boolean isUniversalLayout(Path dir) {
+        if (dir == null || !Files.isDirectory(dir)) {
+            return false;
+        }
+        Path bin = dir.resolve("bin");
+        return (Files.isRegularFile(bin.resolve("fkl-hub.bat"))
+                || Files.isRegularFile(bin.resolve("fkl-hub.sh")))
+                && Files.isDirectory(dir.resolve("app"));
+    }
+
+    /** 校验安装包结构：可执行文件/启动脚本、程序目录、hub-app-*.jar（jpackage Windows 包还需 runtime） */
     static void validatePackage(Path root) throws IOException {
         boolean windowsLayout = Files.isRegularFile(root.resolve("fkl-hub.exe"))
                 && Files.isDirectory(root.resolve("app"));
         boolean linuxLayout = Files.isRegularFile(root.resolve("bin").resolve("fkl-hub"))
                 && Files.isDirectory(root.resolve("lib"));
-        if (!windowsLayout && !linuxLayout) {
-            throw new IOException("更新包不是有效的 fkl-hub 安装包（缺少可执行文件或程序目录）");
+        boolean universalLayout = isUniversalLayout(root);
+        if (!windowsLayout && !linuxLayout && !universalLayout) {
+            throw new IOException("更新包不是有效的 fkl-hub 安装包（缺少可执行文件、启动脚本或程序目录）");
         }
         if (windowsLayout) {
             if (findHubAppJar(root.resolve("app")) == null) {
@@ -177,8 +192,14 @@ public final class HubInstaller {
             }
             return;
         }
-        Path lib = root.resolve("lib");
-        if (findHubAppJar(lib) == null && findHubAppJar(lib.resolve("app")) == null) {
+        if (linuxLayout) {
+            Path lib = root.resolve("lib");
+            if (findHubAppJar(lib) == null && findHubAppJar(lib.resolve("app")) == null) {
+                throw new IOException("更新包缺少 hub-app-*.jar");
+            }
+            return;
+        }
+        if (findHubAppJar(root.resolve("app")) == null) {
             throw new IOException("更新包缺少 hub-app-*.jar");
         }
     }

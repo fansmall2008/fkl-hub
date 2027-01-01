@@ -461,7 +461,7 @@ public class UpdateDialog extends JDialog {
         }
         if (!HubInstaller.isSupported()) {
             JOptionPane.showMessageDialog(this,
-                    "当前为开发模式（非安装包运行），不支持自更新。\n请手动替换程序文件。",
+                    "当前以脚本方式运行（通用发行包或开发模式），不支持自更新。\n请下载新版安装包手动替换程序文件。",
                     "更新 fkl-hub", JOptionPane.INFORMATION_MESSAGE);
             return;
         }

@@ -22,7 +22,9 @@ import java.util.stream.Stream;
  * 选择当前平台可用的安装资产并支持下载。
  *
  * 资产命名约定：
- * - fkl-hub：fkl-hub-&lt;ver&gt;-windows-x64.zip / fkl-hub-&lt;ver&gt;-linux-x86_64.tar.gz / fkl-hub-&lt;ver&gt;-linux-aarch64.tar.gz
+ * - fkl-hub：fkl-hub-&lt;ver&gt;-windows-x64.zip / fkl-hub-&lt;ver&gt;-linux-x86_64.tar.gz / fkl-hub-&lt;ver&gt;-linux-aarch64.tar.gz；
+ *   以及 Tomcat 式通用发行包 fkl-hub-&lt;ver&gt;-universal.zip（Windows 构建）/ fkl-hub-&lt;ver&gt;-universal.tar.gz（Linux 构建），
+ *   未找到平台专属包时回退选用通用包
  * - FK 内核：&lt;ver&gt;-jar.zip（内含 webGamelistOper-&lt;ver&gt;.jar）或直接的 webGamelistOper-&lt;ver&gt;.jar
  */
 public class UpdateService {
@@ -263,7 +265,8 @@ public class UpdateService {
 
     /**
      * 选择当前平台可用的 fkl-hub 安装包：
-     * Windows → fkl-hub-*-windows-x64.zip；Linux → fkl-hub-*-linux-x86_64(或 x64/amd64).tar.gz / linux-aarch64(或 arm64).tar.gz。
+     * Windows → fkl-hub-*-windows-x64.zip，其次通用包 fkl-hub-*-universal.zip；
+     * Linux → fkl-hub-*-linux-x86_64(或 x64/amd64).tar.gz / linux-aarch64(或 arm64).tar.gz，其次通用包 fkl-hub-*-universal.tar.gz。
      */
     public static ReleaseAsset selectHubAsset(List<ReleaseAsset> assets, String osName, String osArch) {
         if (assets == null || assets.isEmpty()) {
@@ -272,13 +275,20 @@ public class UpdateService {
         String os = osName == null ? "" : osName.toLowerCase(Locale.ROOT);
         String arch = osArch == null ? "" : osArch.toLowerCase(Locale.ROOT);
         if (os.contains("win")) {
+            ReleaseAsset universal = null;
             for (ReleaseAsset a : assets) {
                 String n = a.name().toLowerCase(Locale.ROOT);
-                if (n.startsWith("fkl-hub-") && n.endsWith("-windows-x64.zip")) {
+                if (!n.startsWith("fkl-hub-")) {
+                    continue;
+                }
+                if (n.endsWith("-windows-x64.zip")) {
                     return a;
                 }
+                if (universal == null && n.endsWith("-universal.zip")) {
+                    universal = a;
+                }
             }
-            return null;
+            return universal;
         }
         if (os.contains("linux") || os.contains("nux")) {
             boolean arm = arch.contains("aarch64") || arch.contains("arm64");
@@ -286,9 +296,19 @@ public class UpdateService {
             if (!arm && !x64) {
                 return null;
             }
+            ReleaseAsset universal = null;
             for (ReleaseAsset a : assets) {
                 String n = a.name().toLowerCase(Locale.ROOT);
-                if (!n.startsWith("fkl-hub-") || !n.endsWith(".tar.gz") || !n.contains("-linux-")) {
+                if (!n.startsWith("fkl-hub-")) {
+                    continue;
+                }
+                if (n.endsWith("-universal.tar.gz")) {
+                    if (universal == null) {
+                        universal = a;
+                    }
+                    continue;
+                }
+                if (!n.endsWith(".tar.gz") || !n.contains("-linux-")) {
                     continue;
                 }
                 if (arm && (n.contains("-linux-arm64") || n.contains("-linux-aarch64"))) {
@@ -299,6 +319,7 @@ public class UpdateService {
                     return a;
                 }
             }
+            return universal;
         }
         return null;
     }

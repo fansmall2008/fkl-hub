@@ -59,6 +59,25 @@ class HubInstallerTest {
     }
 
     @Test
+    void prepareAcceptsUniversalPackageLayout(@TempDir Path dir) throws Exception {
+        Path home = Files.createDirectories(dir.resolve("home"));
+        Path zip = dir.resolve("fkl-hub-0.2.0-universal.zip");
+        Map<String, byte[]> entries = new LinkedHashMap<>();
+        entries.put("fkl-hub/bin/fkl-hub.bat", bytes("bat"));
+        entries.put("fkl-hub/bin/fkl-hub.sh", bytes("sh"));
+        entries.put("fkl-hub/app/hub-app-0.2.0.jar", bytes("jar"));
+        entries.put("fkl-hub/fk/webGamelistOper-2.2.0.jar", bytes("fk"));
+        writeZip(zip, entries);
+
+        HubInstaller.Prepared prepared = HubInstaller.prepare(zip, home, msg -> { });
+
+        assertEquals("fkl-hub", prepared.packageRoot().getFileName().toString());
+        assertTrue(HubInstaller.isUniversalLayout(prepared.packageRoot()));
+        assertTrue(Files.isRegularFile(prepared.packageRoot().resolve("bin").resolve("fkl-hub.sh")));
+        assertFalse(Files.exists(prepared.packageRoot().resolve("runtime")), "通用包不要求 runtime 目录");
+    }
+
+    @Test
     void extractZipRejectsZipSlip(@TempDir Path dir) throws Exception {
         Path zip = dir.resolve("evil.zip");
         Map<String, byte[]> entries = new LinkedHashMap<>();
@@ -81,6 +100,13 @@ class HubInstallerTest {
 
         IOException ex = assertThrows(IOException.class, () -> HubInstaller.validatePackage(root));
         assertTrue(ex.getMessage().contains("hub-app-"));
+
+        Path universal = Files.createDirectories(dir.resolve("universal"));
+        Files.createDirectories(universal.resolve("bin"));
+        Files.createDirectories(universal.resolve("app"));
+        Files.writeString(universal.resolve("bin/fkl-hub.sh"), "#!/bin/sh");
+        IOException ex2 = assertThrows(IOException.class, () -> HubInstaller.validatePackage(universal));
+        assertTrue(ex2.getMessage().contains("hub-app-"));
     }
 
     @Test

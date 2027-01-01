@@ -10,7 +10,7 @@
 #    2. 默认调用 build-hub.sh 重新打包（--skip-build 跳过）
 #    3. 通过 gh CLI 在 fansmall2008/fkl-hub 创建 GitHub Release v<版本号>
 #       （已存在则向该 Release 上传安装包，同名资产不会被覆盖），
-#       上传 fkl-hub-<版本号>-linux-<uname -m>.tar.gz
+#       上传 fkl-hub-<版本号>-universal.tar.gz（Tomcat 式跨平台通用包）
 #  前置：
 #    - 已安装并登录 gh CLI（gh auth login）
 #    - 本地提交已推送到 origin（Release 会基于远端默认分支打 tag）
@@ -137,7 +137,7 @@ else
 fi
 
 # ---- 3/4 检查安装包与 gh ----
-ARCHIVE="$FK_ROOT/distribution/fkl-hub/$APP_NAME-$VERSION-linux-$ARCH.tar.gz"
+ARCHIVE="$FK_ROOT/distribution/fkl-hub/$APP_NAME-$VERSION-universal.tar.gz"
 if [ ! -f "$ARCHIVE" ]; then
     echo "[错误] 未找到安装包：$ARCHIVE"
     echo "       请先执行 build-hub.sh，或确认 build-hub.sh 中 APP_VERSION 与 $VERSION 一致"
